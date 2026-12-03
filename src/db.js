@@ -11,9 +11,39 @@ const number = (sql) => {
   return sql.replace(/\?/g, () => `$${++i}`);
 };
 
+// Find the Postgres connection string under any name Vercel/Neon may use:
+// DATABASE_URL, POSTGRES_URL, a custom prefix (e.g. STORAGE_DATABASE_URL), or PGHOST/PGUSER/… parts.
+function findDatabaseUrl(env = process.env) {
+  const isPg = (v) => typeof v === 'string' && /^postgres(ql)?:\/\//.test(v.trim());
+  const preferred = ['DATABASE_URL', 'POSTGRES_URL', 'NEON_DATABASE_URL', 'POSTGRES_PRISMA_URL', 'DATABASE_URL_UNPOOLED', 'POSTGRES_URL_NON_POOLING'];
+  for (const k of preferred) if (isPg(env[k])) return env[k].trim();
+  const keys = Object.keys(env).sort();
+  for (const suffix of preferred) {
+    const k = keys.find((key) => key.endsWith(`_${suffix}`) && isPg(env[key]));
+    if (k) return env[k].trim();
+  }
+  const k = keys.find((key) => /(DATABASE|POSTGRES|NEON).*URL/.test(key) && isPg(env[key]));
+  if (k) return env[k].trim();
+  const host = env.PGHOST || env.POSTGRES_HOST;
+  const user = env.PGUSER || env.POSTGRES_USER;
+  const pass = env.PGPASSWORD || env.POSTGRES_PASSWORD;
+  const name = env.PGDATABASE || env.POSTGRES_DATABASE;
+  if (host && user && pass && name) {
+    return `postgresql://${encodeURIComponent(user)}:${encodeURIComponent(pass)}@${host}/${name}?sslmode=require`;
+  }
+  return '';
+}
+
+// Names (never values) of database-related settings, to show on the setup page.
+function databaseEnvNames(env = process.env) {
+  return Object.keys(env).filter((k) => /DATABASE|POSTGRES|NEON|^PG[A-Z]/.test(k)).sort();
+}
+
+const databaseUrl = findDatabaseUrl();
+
 function makePgDriver() {
   const { Pool } = require('pg');
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const url = databaseUrl;
   const pool = new Pool({
     connectionString: url,
     max: Number(process.env.PG_POOL_MAX || 5),
@@ -64,7 +94,7 @@ function makePgliteDriver() {
   };
 }
 
-const usePg = Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+const usePg = Boolean(databaseUrl);
 // On Vercel the filesystem is read-only, so a real database is required there.
 const missingDb = !usePg && Boolean(process.env.VERCEL);
 const noDriver = () => Promise.reject(new Error('DATABASE_URL is not set'));
@@ -212,6 +242,7 @@ db.ensureReady = () => {
   if (!readyPromise) {
     readyPromise = (missingDb ? noDriver() : init()).catch((e) => {
       readyPromise = null;
+      db.lastError = e.message;
       throw e;
     });
   }
@@ -219,6 +250,9 @@ db.ensureReady = () => {
 };
 db.ensureReady().catch((e) => console.error('[db] init failed:', e.message));
 db.missingDb = missingDb;
+db.lastError = '';
+db.databaseEnvNames = databaseEnvNames;
+db.findDatabaseUrl = findDatabaseUrl;
 
 // Today's date in India, as YYYY-MM-DD.
 db.todayIST = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);

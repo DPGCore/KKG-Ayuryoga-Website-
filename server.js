@@ -71,7 +71,13 @@ app.use(async (req, res, next) => {
     await db.ensureReady();
   } catch (e) {
     console.error('[db]', e.message);
-    return res.status(503).render('pages/setup', { title: 'Website setup', missingDb: db.missingDb });
+    return res.status(503).render('pages/setup', {
+      title: 'Website setup',
+      missingDb: db.missingDb,
+      envNames: db.databaseEnvNames(),
+      // Show the technical error only for connection problems (no secrets are in it).
+      errorText: db.missingDb ? '' : String(db.lastError || e.message).replace(/postgres(ql)?:\/\/\S+/g, '[connection string]'),
+    });
   }
   await ensureAdmin();
   next();

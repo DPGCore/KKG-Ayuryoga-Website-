@@ -1,16 +1,25 @@
 <%- include('../partials/top') %>
 <section class="wrap narrow pay">
-  <h1><%= missingDb ? 'Almost live: connect the database' : 'We will be right back' %></h1>
+  <h1><%= missingDb ? 'Almost live: connect the database' : 'The database is not responding' %></h1>
   <% if (missingDb) { %>
     <p>The website is deployed but not yet connected to its database, where accounts, bookings and orders are saved.</p>
     <ol class="setup-steps">
       <li>In Vercel, open this project and go to <strong>Storage</strong>.</li>
-      <li>Choose <strong>Create Database</strong>, then <strong>Neon</strong>, and connect it to this project.</li>
+      <li>Choose <strong>Create Database</strong>, then <strong>Neon</strong>, and connect it to this project with <strong>Production</strong> ticked.</li>
       <li>Under <strong>Settings → Environment Variables</strong>, add <code>SESSION_SECRET</code>, <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code>.</li>
-      <li>Open <strong>Deployments</strong> and choose <strong>Redeploy</strong>.</li>
+      <li>Open <strong>Deployments</strong> and choose <strong>Redeploy</strong>. Settings only take effect after a redeploy.</li>
     </ol>
   <% } else { %>
-    <p>The website can't reach its database at the moment. Reload this page in a minute. To book a session now, call <a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a>.</p>
+    <p>A database is connected, but the website could not reach it. Reload this page in a minute; a database that was asleep can take a few seconds to wake up. To book a session now, call <a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a>.</p>
   <% } %>
+  <div class="summary setup-check">
+    <p class="summary-item">Database settings this website can see</p>
+    <% if (envNames.length) { %>
+      <ul class="plain-list small"><% envNames.forEach(n => { %><li><code><%= n %></code></li><% }) %></ul>
+    <% } else { %>
+      <p class="muted small">None. Neon is not connected to this project yet, or the project was not redeployed after connecting it.</p>
+    <% } %>
+    <% if (errorText) { %><p class="muted small">Error: <code><%= errorText %></code></p><% } %>
+  </div>
 </section>
 <%- include('../partials/bottom') %>
