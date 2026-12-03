@@ -24,6 +24,18 @@ npm test                  # end-to-end tests (embedded Postgres)
 
 Without Razorpay keys, the payment page shows a **test payment** button (development only), so you can try the full flow. Without SMTP settings, emails are printed to the console and the password reset link is shown on screen (development only).
 
+## GitHub Pages (static site)
+
+GitHub Pages can only serve static files, so it gets a static copy of the site built from the same templates and `src/content.js`:
+all pages, services with fees, books, the dinacharya clock. Bookings, book orders and the contact form are sent to WhatsApp (+91 88160 09563) with the details filled in.
+
+- Build: `npm run build:static` writes the site to `docs/`.
+- Deploy: `.github/workflows/pages.yml` rebuilds and publishes on every push. One-time setup: **Settings → Pages → Source: GitHub Actions**.
+  (Alternatively choose **Deploy from a branch → main → /docs**; the committed `docs/` folder is served as is.)
+- Online login, sign-up, forgot password and Razorpay payment need the Node server (Vercel, below). Once it is live, put its URL in
+  `static.config.json` (`"backendUrl": "https://….vercel.app"`) or in the repository variable `BACKEND_URL`. The static site then shows
+  Log in / Sign up and a "Book and pay online" button that link to it.
+
 ## Go live on Vercel
 
 1. Import the GitHub repo in Vercel (preset **Express**, root `./`) and deploy.

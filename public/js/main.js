@@ -91,6 +91,27 @@
     });
   }
 
+  // ---------- Static site: send forms as a WhatsApp message ----------
+  document.querySelectorAll('[data-min-today]').forEach(function (el) {
+    var t = new Date(Date.now() + (new Date().getTimezoneOffset() + 330) * 60000);
+    el.min = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
+  });
+  var waNumber = document.body.getAttribute('data-wa');
+  document.querySelectorAll('[data-wa-form]').forEach(function (form) {
+    form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var lines = ['Namaste Dr. Anup Lata,', form.getAttribute('data-wa-intro') || ''];
+      form.querySelectorAll('input, select, textarea').forEach(function (el) {
+        if (!el.name || el.name === '_csrf' || !String(el.value).trim()) return;
+        var label = el.name.charAt(0).toUpperCase() + el.name.slice(1);
+        lines.push(label + ': ' + String(el.value).trim());
+      });
+      var total = form.querySelector('[data-total]');
+      if (total) lines.push('Total: ' + total.textContent);
+      window.location.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(lines.filter(Boolean).join('\n'));
+    });
+  });
+
   // ---------- Razorpay checkout ----------
   var payBtn = document.getElementById('rzp-pay');
   if (payBtn) {

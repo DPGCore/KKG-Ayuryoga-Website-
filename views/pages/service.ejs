@@ -19,6 +19,9 @@
     <% if (service.category === 'teaching') { %><p class="muted small">For classes, choose the date and time of your first class. Later classes are scheduled with you after payment.</p><% } %>
   </div>
 
+  <% if (locals.staticSite) { %>
+  <%- include('../partials/static-order', { kind: 'service', item: service, price: service.fee_paise }) %>
+  <% } else { %>
   <form class="side-card form" method="post" action="/services/<%= service.slug %>/book" data-booking>
     <h2>Book and pay</h2>
     <input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -54,6 +57,7 @@
     <button class="btn btn-block" type="submit"><%= user ? `Continue to payment` : 'Log in to book' %></button>
     <% if (!user) { %><p class="hint">New here? <a href="/signup">Create an account</a> in a minute.</p><% } %>
   </form>
+  <% } %>
 </section>
 
 <%- include('../partials/bottom') %>

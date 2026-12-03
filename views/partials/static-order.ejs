@@ -1,0 +1,46 @@
+<%
+  // Booking / ordering card for the static (GitHub Pages) site.
+  // Sends the request on WhatsApp; if an online backend is configured, also offers "Book and pay online".
+  const isService = kind === 'service';
+  const online = locals.backendUrl ? `${backendUrl}/${isService ? 'services' : 'books'}/${item.slug}` : '';
+%>
+<form class="side-card form" data-wa-form data-wa-intro="<%= isService ? `Booking request: ${item.title} (${rupees(price)})` : `Book order: ${item.title} (${rupees(price)} per copy)` %>">
+  <h2><%= isService ? 'Book this session' : 'Buy this book' %></h2>
+  <% if (online) { %>
+    <a class="btn btn-block" href="<%= online %>"><%= isService ? 'Book and pay online' : 'Buy and pay online' %></a>
+    <p class="hint">Secure payment by UPI, card or net banking. Or send a request on WhatsApp:</p>
+  <% } %>
+
+  <label for="o-name">Your name</label>
+  <input id="o-name" name="Name" autocomplete="name" required>
+  <label for="o-phone">Phone</label>
+  <input id="o-phone" name="Phone" type="tel" autocomplete="tel" required>
+
+  <% if (isService) { %>
+    <div class="two">
+      <div><label for="o-date">Preferred date</label><input id="o-date" name="Date" type="date" data-min-today required></div>
+      <div><label for="o-time">Time (IST)</label>
+        <select id="o-time" name="Time" required>
+          <option value="">Choose</option>
+          <% ['07:00','08:00','09:00','10:00','11:00','12:00','16:00','17:00','18:00','19:00'].forEach(t => { %><option><%= t %></option><% }) %>
+        </select></div>
+    </div>
+    <label for="o-mode">How would you like to meet?</label>
+    <select id="o-mode" name="Mode">
+      <option>Online (video call)</option>
+      <option>In person, Panipat</option>
+    </select>
+    <label for="o-notes">Your health concern or goal <span class="optional">(optional)</span></label>
+    <textarea id="o-notes" name="Concern" rows="3" maxlength="1000"></textarea>
+    <p class="total">Fee <strong><%= rupees(price) %></strong></p>
+  <% } else { %>
+    <label for="o-qty">Copies</label>
+    <input id="o-qty" name="Copies" type="number" min="1" max="10" value="1" data-qty data-price="<%= price %>">
+    <label for="o-addr">Delivery address with PIN code</label>
+    <textarea id="o-addr" name="Address" rows="3" autocomplete="street-address" required></textarea>
+    <p class="total">Total <strong data-total><%= rupees(price) %></strong></p>
+  <% } %>
+
+  <button class="btn btn-block<%= online ? ' btn-ghost' : '' %>" type="submit"><%= isService ? 'Request booking on WhatsApp' : 'Order on WhatsApp' %></button>
+  <p class="hint">We confirm the <%= isService ? 'time' : 'order' %> and send payment details (UPI) on WhatsApp.</p>
+</form>

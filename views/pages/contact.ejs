@@ -8,7 +8,7 @@
 </section>
 
 <section class="wrap prose-grid">
-  <form class="form card-form" method="post" action="/contact">
+  <form class="form card-form" method="post" action="/contact"<%- locals.staticSite ? ' data-wa-form data-wa-intro="Website enquiry"' : '' %>>
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
     <div class="two">
@@ -19,7 +19,8 @@
     <input id="email" name="email" type="email" value="<%= form.email || (user && user.email) || '' %>" autocomplete="email" required>
     <label for="message">Message</label>
     <textarea id="message" name="message" rows="6" required><%= form.message || '' %></textarea>
-    <button class="btn" type="submit">Send message</button>
+    <button class="btn" type="submit"><%= locals.staticSite ? 'Send on WhatsApp' : 'Send message' %></button>
+    <% if (locals.staticSite) { %><p class="hint">Opens WhatsApp with your message filled in. You can also <a href="mailto:<%= profile.email %>">email us</a>.</p><% } %>
   </form>
 
   <aside class="side-card">

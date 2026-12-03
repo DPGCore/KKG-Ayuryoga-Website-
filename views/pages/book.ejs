@@ -24,6 +24,9 @@
     </div>
   </div>
 
+  <% if (locals.staticSite) { %>
+  <%- include('../partials/static-order', { kind: 'book', item: book, price: book.price_paise }) %>
+  <% } else { %>
   <form class="side-card form" method="post" action="/books/<%= book.slug %>/buy">
     <h2>Buy this book</h2>
     <input type="hidden" name="_csrf" value="<%= csrf %>">
@@ -56,6 +59,7 @@
       <button class="btn btn-block" type="submit"><%= user ? 'Continue to payment' : 'Log in to buy' %></button>
     <% } %>
   </form>
+  <% } %>
 </section>
 
 <%- include('../partials/bottom') %>
