@@ -1,0 +1,15 @@
+<%- include('../partials/top') %>
+<section class="wrap account" data-auth="admin">
+  <p class="notice" role="status" data-msg hidden></p>
+  <div data-loading><p class="muted">Loading…</p></div>
+  <div data-ready hidden>
+    <h1>Bookings & orders</h1>
+    <p class="muted">Every request made by a logged-in client. Change the status as you confirm, receive payment and finish each one.</p>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">#</th><th scope="col">Received</th><th scope="col">Client</th><th scope="col">What</th><th scope="col">Details</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <p class="empty" data-empty hidden>No requests yet.</p>
+  </div>
+</section>
+<%- include('../partials/bottom') %>

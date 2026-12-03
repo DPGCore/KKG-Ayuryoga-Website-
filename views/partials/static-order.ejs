@@ -4,7 +4,7 @@
   const isService = kind === 'service';
   const online = locals.backendUrl ? `${backendUrl}/${isService ? 'services' : 'books'}/${item.slug}` : '';
 %>
-<form class="side-card form" data-wa-form data-wa-intro="<%= isService ? `Booking request: ${item.title} (${rupees(price)})` : `Book order: ${item.title} (${rupees(price)} per copy)` %>">
+<form class="side-card form" data-wa-form data-kind="<%= kind === 'service' ? 'booking' : 'order' %>" data-slug="<%= item.slug %>" data-title="<%= item.title %>" data-amount="<%= price %>" data-wa-intro="<%= isService ? `Booking request: ${item.title} (${rupees(price)})` : `Book order: ${item.title} (${rupees(price)} per copy)` %>">
   <h2><%= isService ? 'Book this session' : 'Buy this book' %></h2>
   <% if (online) { %>
     <a class="btn btn-block" href="<%= online %>"><%= isService ? 'Book and pay online' : 'Buy and pay online' %></a>
@@ -42,5 +42,6 @@
   <% } %>
 
   <button class="btn btn-block<%= online ? ' btn-ghost' : '' %>" type="submit"><%= isService ? 'Request booking on WhatsApp' : 'Order on WhatsApp' %></button>
+  <% if (locals.supabase) { %><p class="hint" data-auth-out><a href="/login">Log in</a> first to keep this <%= isService ? 'booking' : 'order' %> in your account.</p><p class="hint" data-auth-in hidden>This <%= isService ? 'booking' : 'order' %> will also be saved in <a href="/account">your account</a>.</p><% } %>
   <p class="hint">We confirm the <%= isService ? 'time' : 'order' %> and send payment details (UPI) on WhatsApp.</p>
 </form>

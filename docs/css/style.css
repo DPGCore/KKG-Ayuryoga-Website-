@@ -380,3 +380,5 @@ p { margin: 0 0 1em; }
 .wa-btn svg { width: 24px; height: 24px; }
 @media (max-width: 520px) { .wa-btn span { display: none; } .wa-btn { padding: .8rem; } }
 @media print { .wa-btn { display: none; } }
+
+[hidden] { display: none !important; }

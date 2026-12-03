@@ -1,0 +1,13 @@
+<%- include('../partials/top') %>
+<section class="wrap auth">
+  <h1>Forgot password</h1>
+  <p class="muted">Enter your email and we will send you a link to set a new password.</p>
+  <form class="form card-form" data-auth="forgot">
+    <p class="notice" role="status" data-msg hidden></p>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" autocomplete="email" required autofocus>
+    <button class="btn btn-block" type="submit">Send reset link</button>
+  </form>
+  <p class="auth-alt"><a href="/login">Back to log in</a></p>
+</section>
+<%- include('../partials/bottom') %>

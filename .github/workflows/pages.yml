@@ -28,6 +28,8 @@ jobs:
       - run: node scripts/build-static.js
         env:
           BACKEND_URL: ${{ vars.BACKEND_URL }}
+          SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ vars.SUPABASE_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -108,7 +108,12 @@
       });
       var total = form.querySelector('[data-total]');
       if (total) lines.push('Total: ' + total.textContent);
-      window.location.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(lines.filter(Boolean).join('\n'));
+      var go = function () {
+        window.location.href = 'https://wa.me/' + waNumber + '?text=' + encodeURIComponent(lines.filter(Boolean).join('\n'));
+      };
+      // auth.js (static site with accounts) saves the request to the client's account first.
+      var save = window.kkgSaveRequest ? window.kkgSaveRequest(form) : null;
+      Promise.resolve(save).catch(function () {}).then(go);
     });
   });
 

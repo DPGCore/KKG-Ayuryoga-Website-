@@ -1,0 +1,13 @@
+<%- include('../partials/top') %>
+<section class="wrap auth">
+  <h1>Set a new password</h1>
+  <form class="form card-form" data-auth="reset">
+    <p class="notice" role="status" data-msg hidden></p>
+    <label for="password">New password <span class="optional">(at least 8 characters)</span></label>
+    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required autofocus>
+    <label for="confirm">Repeat new password</label>
+    <input id="confirm" name="confirm" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="btn btn-block" type="submit">Save new password</button>
+  </form>
+</section>
+<%- include('../partials/bottom') %>

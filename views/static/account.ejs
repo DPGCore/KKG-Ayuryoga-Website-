@@ -1,0 +1,49 @@
+<%- include('../partials/top') %>
+<section class="wrap account" data-auth="account">
+  <p class="notice" role="status" data-msg hidden></p>
+  <div data-loading><p class="muted">Loading your account…</p></div>
+  <div data-ready hidden>
+    <div class="account-head">
+      <div>
+        <h1>Namaste, <span data-first-name></span></h1>
+        <p class="muted" data-contact></p>
+      </div>
+      <div class="actions">
+        <a class="btn btn-ghost" href="/admin" data-auth-admin hidden>Admin</a>
+        <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+      </div>
+    </div>
+
+    <h2>My bookings</h2>
+    <p class="empty" data-empty="booking">No bookings yet. <a href="/services">Choose a service</a> to book your first session.</p>
+    <div class="table-wrap" data-table="booking" hidden><table class="table">
+      <thead><tr><th scope="col">#</th><th scope="col">Service</th><th scope="col">Date & time</th><th scope="col">Mode</th><th scope="col">Fee</th><th scope="col">Status</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <h2>My book orders</h2>
+    <p class="empty" data-empty="order">No orders yet. <a href="/books">Browse the books</a>.</p>
+    <div class="table-wrap" data-table="order" hidden><table class="table">
+      <thead><tr><th scope="col">#</th><th scope="col">Book</th><th scope="col">Copies</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+
+    <div class="prose-grid">
+      <form class="form card-form" data-profile>
+        <h2>My details</h2>
+        <label for="p-name">Full name</label>
+        <input id="p-name" name="name" autocomplete="name" maxlength="100" required>
+        <label for="p-phone">Mobile number</label>
+        <input id="p-phone" name="phone" type="tel" autocomplete="tel" pattern="[+0-9 ]{10,15}" required>
+        <button class="btn" type="submit">Save details</button>
+      </form>
+      <form class="form card-form" data-password>
+        <h2>Change password</h2>
+        <label for="p-pass">New password <span class="optional">(at least 8 characters)</span></label>
+        <input id="p-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
+        <button class="btn" type="submit">Change password</button>
+      </form>
+    </div>
+  </div>
+</section>
+<%- include('../partials/bottom') %>

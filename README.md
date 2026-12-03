@@ -32,7 +32,16 @@ all pages, services with fees, books, the dinacharya clock. Bookings, book order
 - Build: `npm run build:static` writes the site to `docs/`.
 - Deploy: `.github/workflows/pages.yml` rebuilds and publishes on every push. One-time setup: **Settings → Pages → Source: GitHub Actions**.
   (Alternatively choose **Deploy from a branch → main → /docs**; the committed `docs/` folder is served as is.)
-- Online login, sign-up, forgot password and Razorpay payment need the Node server (Vercel, below). Once it is live, put its URL in
+- **Accounts on GitHub Pages (Supabase):** sign-up, log in, forgot / reset password, "My account" (bookings, orders,
+  details, password) and an admin list of all requests at `/admin/`. Bookings and orders made while logged in are saved there
+  as well as sent on WhatsApp. Setup, once:
+  1. Create a free project at supabase.com (region Mumbai). In **SQL Editor** run `supabase/setup.sql`.
+  2. **Authentication → URL Configuration**: Site URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/`,
+     and add the redirect URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/**`.
+  3. Put the project URL and the publishable key (Project Settings → API Keys) in `static.config.json` as
+     `supabaseUrl` and `supabaseKey`. Both are public browser values; the SQL's row-level security protects the data.
+  4. After the doctor signs up, run `update public.profiles set is_admin = true where email = 'hitenanup@gmail.com';`
+- Razorpay payment needs the Node server (Vercel, below). Once it is live, put its URL in
   `static.config.json` (`"backendUrl": "https://….vercel.app"`) or in the repository variable `BACKEND_URL`. The static site then shows
   Log in / Sign up and a "Book and pay online" button that link to it.
 

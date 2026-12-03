@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="/css/style.css?v=2">
   <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
 </head>
-<body data-wa="<%= profile.phone.replace(/\D/g, '') %>">
+<body data-wa="<%= profile.phone.replace(/\D/g, '') %>"<% if (locals.staticSite && locals.supabase) { %> data-sb-url="<%= supabase.url %>" data-sb-key="<%= supabase.key %>"<% } %>>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-row">
@@ -28,6 +28,11 @@
         <% if (user) { %>
           <% if (user.role === 'admin') { %><a href="/admin" <%- path.startsWith('/admin') ? 'aria-current="page"' : '' %>>Admin</a><% } %>
           <a class="nav-account" href="/account">My account</a>
+        <% } else if (locals.staticSite && locals.supabase) { %>
+          <a href="/admin" data-auth-admin hidden>Admin</a>
+          <a class="nav-account" href="/account" data-auth-in hidden>My account</a>
+          <a href="/login" data-auth-out>Log in</a>
+          <a class="btn btn-small" href="/signup" data-auth-out>Sign up</a>
         <% } else if (!locals.staticSite || locals.backendUrl) { %>
           <a href="/login">Log in</a>
           <a class="btn btn-small" href="/signup">Sign up</a>

@@ -13,6 +13,11 @@ const root = path.join(__dirname, '..');
 const out = path.join(root, 'docs');
 const config = JSON.parse(fs.readFileSync(path.join(root, 'static.config.json'), 'utf8'));
 const backendUrl = String(process.env.BACKEND_URL || config.backendUrl || '').replace(/\/+$/, '');
+// Accounts (sign-up, log in, forgot password) via Supabase: project URL and publishable key.
+// Both are public values meant to be used in the browser; access is limited by row-level security (supabase/setup.sql).
+const sbUrl = String(process.env.SUPABASE_URL || config.supabaseUrl || '').replace(/\/+$/, '');
+const sbKey = String(process.env.SUPABASE_KEY || config.supabaseKey || '');
+const supabase = sbUrl && sbKey ? { url: sbUrl, key: sbKey } : null;
 
 const services = rawServices.map((s, i) => ({ id: i + 1, active: true, fee_paise: s.fee * 100, ...s }));
 const books = rawBooks.map((b, i) => ({ id: i + 1, active: true, price_paise: b.price * 100, year: b.year || null, ...b }));
@@ -27,6 +32,14 @@ const pages = [
   ['/terms', 'terms', 'Terms & conditions', {}],
   ['/privacy', 'privacy', 'Privacy policy', {}],
   ['/refund-policy', 'refund', 'Cancellation & refund policy', {}],
+  ...(supabase ? [
+    ['/login', '../static/login', 'Log in', {}],
+    ['/signup', '../static/signup', 'Create your account', {}],
+    ['/forgot-password', '../static/forgot', 'Forgot password', {}],
+    ['/reset-password', '../static/reset', 'Set a new password', {}],
+    ['/account', '../static/account', 'My account', {}],
+    ['/admin', '../static/admin', 'Admin', {}],
+  ] : []),
   ...services.map((s) => [`/services/${s.slug}`, 'service', s.title, { service: s }]),
   ...books.map((b) => [`/books/${b.slug}`, 'book', b.title, { book: b }]),
 ];
@@ -56,7 +69,7 @@ for (const [route, view, title, data] of pages) {
     {
       profile, rupees, statusLabel, categoryLabels, fmtDate, photo,
       path: route, title, user: null, flash: null, csrf: '',
-      staticSite: true, backendUrl, ...data,
+      staticSite: true, backendUrl, supabase, ...data,
     },
     { filename: path.join(root, 'views', 'pages', `${view}.ejs`) },
   );
@@ -70,9 +83,9 @@ const base = process.env.PAGES_BASE || '/KKG-Ayuryoga-Website-/';
 const notFound = ejs.render(
   fs.readFileSync(path.join(root, 'views', 'pages', 'error.ejs'), 'utf8'),
   { profile, rupees, statusLabel, categoryLabels, fmtDate, photo, path: '/404', title: 'Page not found',
-    user: null, flash: null, csrf: '', staticSite: true, backendUrl, status: 404, message: 'This page does not exist.' },
+    user: null, flash: null, csrf: '', staticSite: true, backendUrl, supabase, status: 404, message: 'This page does not exist.' },
   { filename: path.join(root, 'views', 'pages', 'error.ejs') },
 );
 fs.writeFileSync(path.join(out, '404.html'), relink(notFound, '/').replace(/(href|src)="\.\/([^"]*)"/g, `$1="${base}$2"`));
 fs.writeFileSync(path.join(out, '.nojekyll'), '');
-console.log(`Built ${pages.length} pages into docs/${backendUrl ? ` (backend: ${backendUrl})` : ' (WhatsApp booking only)'}`);
+console.log(`Built ${pages.length} pages into docs/ (accounts: ${supabase ? sbUrl : 'off, set supabaseUrl/supabaseKey in static.config.json'})`);
