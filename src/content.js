@@ -7,7 +7,7 @@ const profile = {
   brand: 'KKG AyurYoga',
   tagline: 'Ayurveda physician, yoga educator and public health professional',
   city: 'Panipat, Haryana – 132103',
-  phone: process.env.CONTACT_PHONE || '+91 98160 09563',
+  phone: process.env.CONTACT_PHONE || '+91 88160 09563',
   email: process.env.CONTACT_EMAIL || 'hitenanup@gmail.com',
   regNo: '21082',
   teacherCode: 'AYPH00012',
