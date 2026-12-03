@@ -1,0 +1,5 @@
+<nav class="admin-nav" aria-label="Admin">
+  <% [['/admin','Overview'],['/admin/bookings','Bookings'],['/admin/orders','Book orders'],['/admin/payments','Payments'],['/admin/services','Services & fees'],['/admin/books','Books'],['/admin/users','Users'],['/admin/messages','Messages']].forEach(([h, l]) => { %>
+    <a href="<%= h %>" <%- path.replace(/\/$/, '') === h ? 'aria-current="page"' : '' %>><%= l %></a>
+  <% }) %>
+</nav>

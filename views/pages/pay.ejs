@@ -1,0 +1,46 @@
+<%- include('../partials/top') %>
+
+<section class="wrap narrow pay">
+  <h1><%= payment.status === 'paid' ? 'Already paid' : 'Complete your payment' %></h1>
+
+  <div class="summary">
+    <p class="summary-item"><%= item.title %></p>
+    <% if (item.line) { %><p class="muted"><%= item.line %></p><% } %>
+    <p class="summary-total"><span>Amount</span><strong><%= rupees(payment.amount_paise) %></strong></p>
+  </div>
+
+  <% if (payment.status === 'paid') { %>
+    <p>This payment was received. <a href="/account">See it in your account</a>.</p>
+  <% } else if (razorpay) { %>
+    <% if (gatewayError) { %>
+      <p class="notice notice-error" role="alert"><%= gatewayError %></p>
+    <% } else { %>
+      <p>Pay by UPI, debit or credit card, netbanking or wallet. Payments are processed by Razorpay; we never see your card details.</p>
+      <button class="btn btn-block btn-lg" id="rzp-pay" type="button"
+        data-key="<%= keyId %>" data-order="<%= orderId %>" data-amount="<%= payment.amount_paise %>"
+        data-name="<%= profile.brand %>" data-desc="<%= item.title %>"
+        data-prefill-name="<%= user.name %>" data-prefill-email="<%= user.email %>" data-prefill-phone="<%= user.phone || '' %>">
+        Pay <%= rupees(payment.amount_paise) %>
+      </button>
+      <form id="rzp-verify" method="post" action="/pay/<%= payment.id %>/verify" hidden>
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <input type="hidden" name="razorpay_order_id">
+        <input type="hidden" name="razorpay_payment_id">
+        <input type="hidden" name="razorpay_signature">
+      </form>
+      <p class="hint" id="rzp-status" role="status"></p>
+      <script src="https://checkout.razorpay.com/v1/checkout.js" defer></script>
+    <% } %>
+  <% } else if (demo) { %>
+    <p class="notice notice-info">Test mode: no payment gateway keys are set, so this button marks the payment as paid without charging anything. Add your Razorpay keys to take real payments.</p>
+    <form method="post" action="/pay/<%= payment.id %>/demo">
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <button class="btn btn-block btn-lg" type="submit">Complete test payment</button>
+    </form>
+  <% } else { %>
+    <p class="notice notice-error">Online payment is not available right now. Call <a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a> to complete your booking.</p>
+  <% } %>
+  <p class="hint">Your booking or order is held for 20 minutes while you pay. <a href="/refund-policy">Cancellation and refunds</a></p>
+</section>
+
+<%- include('../partials/bottom') %>

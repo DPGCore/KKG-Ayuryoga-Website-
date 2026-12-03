@@ -1,0 +1,13 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Messages</h1>
+  <%- include('nav') %>
+  <% if (!rows.length) { %><p class="empty">No messages yet.</p><% } %>
+  <% rows.forEach(m => { %>
+    <article class="message">
+      <p><strong><%= m.name %></strong> <a href="mailto:<%= m.email %>"><%= m.email %></a><%= m.phone ? `, ${m.phone}` : '' %> <span class="muted small"><%= m.created_at %></span></p>
+      <p class="pre"><%= m.message %></p>
+    </article>
+  <% }) %>
+</section>
+<%- include('../partials/bottom') %>

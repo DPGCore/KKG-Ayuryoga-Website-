@@ -1,0 +1,61 @@
+<%- include('../partials/top') %>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1><%= profile.name %></h1>
+    <p class="lead"><%= profile.tagline %>. <%= profile.city %>.</p>
+  </div>
+</section>
+
+<section class="wrap prose-grid">
+  <div class="prose">
+    <p><%= profile.summary %></p>
+    <p>She has published books and articles on Ayurveda, yoga and Swasthavritta, and trained in yoga teaching, prenatal and children's yoga, Reiki healing and ultrasound technology.</p>
+
+    <h2>Experience</h2>
+    <ol class="timeline">
+      <% profile.experience.forEach(e => { %>
+        <li><span class="tl-period"><%= e.period %></span><span class="tl-role"><%= e.role %></span><span class="tl-org"><%= e.org %></span></li>
+      <% }) %>
+    </ol>
+
+    <h2>Education</h2>
+    <table class="table">
+      <thead><tr><th scope="col">Qualification</th><th scope="col">Institution</th><th scope="col">Year</th></tr></thead>
+      <tbody>
+        <% profile.education.forEach(e => { %>
+          <tr><td><%= e.title %></td><td><%= e.org %></td><td><%= e.year %></td></tr>
+        <% }) %>
+      </tbody>
+    </table>
+
+    <h2>Training & certification</h2>
+    <ul class="plain-list"><% profile.training.forEach(t => { %><li><%= t %></li><% }) %></ul>
+
+    <h2>Research articles</h2>
+    <ul class="plain-list"><% profile.articles.forEach(t => { %><li><%= t %></li><% }) %></ul>
+
+    <h2>Writing in newspapers & magazines</h2>
+    <ul class="plain-list"><% profile.writing.forEach(t => { %><li><%= t %></li><% }) %></ul>
+
+    <h2>Recognition</h2>
+    <ul class="plain-list"><% profile.recognition.forEach(t => { %><li><%= t %></li><% }) %></ul>
+
+    <h2>Workshops & faculty development</h2>
+    <ul class="plain-list"><% profile.workshops.forEach(t => { %><li><%= t %></li><% }) %></ul>
+  </div>
+
+  <aside class="side-card">
+    <h2>Registration</h2>
+    <dl class="dl">
+      <dt>Ayurveda Reg. No.</dt><dd><%= profile.regNo %></dd>
+      <dt>Teacher code</dt><dd><%= profile.teacherCode %></dd>
+      <dt>Yoga Alliance YSID</dt><dd><%= profile.yogaAllianceId %></dd>
+    </dl>
+    <h2>Areas of work</h2>
+    <ul class="plain-list small"><% profile.coreAreas.forEach(a => { %><li><%= a %></li><% }) %></ul>
+    <a class="btn btn-block" href="/services">Book a session</a>
+  </aside>
+</section>
+
+<%- include('../partials/bottom') %>

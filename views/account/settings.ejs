@@ -1,0 +1,32 @@
+<%- include('../partials/top') %>
+<section class="wrap account">
+  <p class="crumb"><a href="/account">My account</a></p>
+  <h1>Account settings</h1>
+  <div class="two-col">
+    <form class="form card-form" method="post" action="/account/settings">
+      <h2>Your details</h2>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
+      <label for="name">Full name</label>
+      <input id="name" name="name" value="<%= user.name %>" required>
+      <label for="email">Email</label>
+      <input id="email" value="<%= user.email %>" disabled>
+      <label for="phone">Mobile number</label>
+      <input id="phone" name="phone" type="tel" value="<%= user.phone || '' %>">
+      <button class="btn" type="submit">Save details</button>
+    </form>
+    <form class="form card-form" method="post" action="/account/password">
+      <h2>Change password</h2>
+      <input type="hidden" name="_csrf" value="<%= csrf %>">
+      <% if (locals.pwError) { %><p class="notice notice-error" role="alert"><%= pwError %></p><% } %>
+      <label for="current">Current password</label>
+      <input id="current" name="current" type="password" autocomplete="current-password" required>
+      <label for="password">New password</label>
+      <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required>
+      <label for="confirm">Confirm new password</label>
+      <input id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required>
+      <button class="btn" type="submit">Change password</button>
+    </form>
+  </div>
+</section>
+<%- include('../partials/bottom') %>

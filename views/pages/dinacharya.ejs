@@ -1,0 +1,42 @@
+<%- include('../partials/top') %>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1>Dinacharya: a daily routine that suits you</h1>
+    <p class="lead">Dinacharya is the Ayurvedic daily routine described in Ashtanga Hridayam. It aligns waking, eating, work and sleep with the rhythm of the doshas through the day.</p>
+  </div>
+</section>
+
+<section class="wrap split split-top">
+  <div class="prose">
+    <h2>A classic dinacharya</h2>
+    <table class="table schedule">
+      <thead><tr><th scope="col">Time</th><th scope="col">Practice</th></tr></thead>
+      <tbody>
+        <tr><td>4:30 – 5:30 am</td><td>Wake in Brahma muhurta; drink warm water; empty the bowels</td></tr>
+        <tr><td>5:30 – 6:00 am</td><td>Dantadhavana (teeth), jihva nirlekhana (tongue scraping), gandusha (oil pulling), nasya</td></tr>
+        <tr><td>6:00 – 7:00 am</td><td>Abhyanga (oil massage), yoga asana, pranayama</td></tr>
+        <tr><td>7:00 – 8:00 am</td><td>Bath, meditation, a light breakfast</td></tr>
+        <tr><td>12:00 – 1:00 pm</td><td>Main meal, when digestive fire is strongest; a short walk after</td></tr>
+        <tr><td>5:00 – 6:00 pm</td><td>Evening walk or gentle exercise</td></tr>
+        <tr><td>7:00 – 7:30 pm</td><td>Light, early dinner</td></tr>
+        <tr><td>By 10:00 pm</td><td>Sleep, before the Pitta night period begins</td></tr>
+      </tbody>
+    </table>
+    <p class="muted small">A general guide. Your schedule depends on your prakriti, age, work hours, health and the season; that is what a personal plan works out.</p>
+  </div>
+  <div>
+    <%- include('../partials/clock') %>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <div class="svc-group">
+      <h2>Get a personal schedule</h2>
+      <%- include('../partials/service-list', { list: plans }) %>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/bottom') %>

@@ -1,0 +1,41 @@
+<%
+  // Ayurvedic clock: the day passes twice through Kapha, Pitta and Vata.
+  const periods = [
+    { from: 2,  to: 6,  dosha: 'Vata',  tip: 'Brahma muhurta. Wake before sunrise; meditation and pranayama come easily.' },
+    { from: 6,  to: 10, dosha: 'Kapha', tip: 'Move the body: yoga, a brisk walk, exercise. Keep breakfast light.' },
+    { from: 10, to: 14, dosha: 'Pitta', tip: 'Digestive fire is strongest. Eat the main meal of the day.' },
+    { from: 14, to: 18, dosha: 'Vata',  tip: 'Good hours for study and creative work. Warm drinks, a light snack.' },
+    { from: 18, to: 22, dosha: 'Kapha', tip: 'Wind down. A light, early dinner, and bed by ten.' },
+    { from: 22, to: 26, dosha: 'Pitta', tip: 'The body digests and repairs during deep sleep.' },
+  ];
+  const C = 160, R = 132, r = 92;
+  const pt = (h, rad) => { const a = (h / 24) * 2 * Math.PI - Math.PI / 2; return [(C + rad * Math.cos(a)).toFixed(2), (C + rad * Math.sin(a)).toFixed(2)]; };
+  const arc = (p) => {
+    const [x1, y1] = pt(p.from, R), [x2, y2] = pt(p.to, R), [x3, y3] = pt(p.to, r), [x4, y4] = pt(p.from, r);
+    return `M${x1} ${y1} A${R} ${R} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r} ${r} 0 0 0 ${x4} ${y4} Z`;
+  };
+%>
+<figure class="clock" data-clock data-periods='<%= JSON.stringify(periods) %>'>
+  <svg viewBox="0 0 320 320" role="img" aria-labelledby="clock-title">
+    <title id="clock-title">Ayurvedic day clock showing the Vata, Pitta and Kapha periods</title>
+    <% periods.forEach((p, i) => { %>
+      <path class="seg seg-<%= p.dosha.toLowerCase() %>" data-seg="<%= i %>" d="<%= arc(p) %>"/>
+      <% const [lx, ly] = pt((p.from + p.to) / 2, (R + r) / 2); %>
+      <text class="seg-label seg-label-<%= p.dosha.toLowerCase() %>" x="<%= lx %>" y="<%= ly %>" text-anchor="middle" dominant-baseline="central"><%= p.dosha %></text>
+    <% }) %>
+    <% for (let h = 0; h < 24; h++) { const [a1, b1] = pt(h, R + 6), [a2, b2] = pt(h, R + (h % 6 === 0 ? 16 : 11)); %>
+      <line class="tick<%= h % 6 === 0 ? ' tick-major' : '' %>" x1="<%= a1 %>" y1="<%= b1 %>" x2="<%= a2 %>" y2="<%= b2 %>"/>
+    <% } %>
+    <% [[0,'12 am'],[6,'6 am'],[12,'12 pm'],[18,'6 pm']].forEach(([h, l]) => { const [tx, ty] = pt(h, R + 27); %>
+      <text class="hour" x="<%= tx %>" y="<%= ty %>" text-anchor="middle" dominant-baseline="central"><%= l %></text>
+    <% }) %>
+    <g class="hand" data-hand style="transform-origin: 160px 160px">
+      <line x1="160" y1="160" x2="160" y2="18"/>
+      <circle cx="160" cy="18" r="5"/>
+    </g>
+    <circle class="hub" cx="160" cy="160" r="84"/>
+    <text class="hub-time" x="160" y="146" text-anchor="middle" data-time>&nbsp;</text>
+    <text class="hub-dosha" x="160" y="180" text-anchor="middle" data-dosha>&nbsp;</text>
+  </svg>
+  <figcaption data-tip>Each day passes twice through Kapha, Pitta and Vata. Dinacharya plans your day around them.</figcaption>
+</figure>

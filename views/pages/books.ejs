@@ -1,0 +1,20 @@
+<%- include('../partials/top') %>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1>Books</h1>
+    <p class="lead">Textbooks and practical books on Ayurveda, Swasthavritta and yoga for BAMS students and readers. Paperbacks are shipped across India.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <% if (books.length) { %>
+    <div class="book-row book-grid">
+      <% books.forEach(b => { %><%- include('../partials/book-card', { b }) %><% }) %>
+    </div>
+  <% } else { %>
+    <p class="empty">New books are being added. <a href="/contact">Ask about a title</a>.</p>
+  <% } %>
+</section>
+
+<%- include('../partials/bottom') %>

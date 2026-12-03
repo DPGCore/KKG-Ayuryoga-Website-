@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<section class="wrap auth">
+  <h1>Create your account</h1>
+  <p class="auth-intro">Book sessions, pay online, buy books and see everything in one place.</p>
+  <form class="form card-form" method="post" action="/signup">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
+    <label for="name">Full name</label>
+    <input id="name" name="name" value="<%= form.name || '' %>" autocomplete="name" required autofocus>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="<%= form.email || '' %>" autocomplete="email" required>
+    <label for="phone">Mobile number <span class="optional">(for session reminders)</span></label>
+    <input id="phone" name="phone" type="tel" value="<%= form.phone || '' %>" autocomplete="tel">
+    <label for="password">Password</label>
+    <input id="password" name="password" type="password" minlength="8" autocomplete="new-password" required aria-describedby="pw-hint">
+    <p class="hint" id="pw-hint">At least 8 characters, with letters and numbers.</p>
+    <label for="confirm">Confirm password</label>
+    <input id="confirm" name="confirm" type="password" minlength="8" autocomplete="new-password" required>
+    <button class="btn btn-block" type="submit">Create account</button>
+    <p class="hint">By creating an account you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
+  </form>
+  <p class="auth-alt">Already have an account? <a href="/login">Log in</a></p>
+</section>
+<%- include('../partials/bottom') %>

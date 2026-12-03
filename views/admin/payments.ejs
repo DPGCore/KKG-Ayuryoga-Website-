@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Payments</h1>
+  <%- include('nav') %>
+  <% if (!rows.length) { %><p class="empty">No payments yet.</p><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">#</th><th scope="col">For</th><th scope="col">Payer</th><th scope="col">Amount</th><th scope="col">Gateway</th><th scope="col">Status</th><th scope="col">Paid at</th></tr></thead>
+    <tbody>
+    <% rows.forEach(p => { %>
+      <tr>
+        <td><%= p.id %></td>
+        <td><%= p.kind === 'booking' ? 'Booking' : 'Book order' %> #<%= p.ref_id %></td>
+        <td><%= p.name %><br><span class="muted small"><%= p.email %></span></td>
+        <td><%= rupees(p.amount_paise) %></td>
+        <td class="small"><%= p.provider || '' %><br><%= p.provider_payment_id || '' %></td>
+        <td><span class="status status-<%= p.status === 'paid' ? 'paid' : 'pending_payment' %>"><%= p.status === 'paid' ? 'Paid' : 'Not paid' %></span></td>
+        <td class="small"><%= p.paid_at || '' %></td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/bottom') %>

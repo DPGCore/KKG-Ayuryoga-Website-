@@ -1,0 +1,19 @@
+<% const k = b.id || 'new'; %>
+<input type="hidden" name="_csrf" value="<%= csrf %>">
+<label for="bt<%= k %>">Title</label><input id="bt<%= k %>" name="title" value="<%= b.title || '' %>" required>
+<div class="two">
+  <div><label for="bp<%= k %>">Publisher</label><input id="bp<%= k %>" name="publisher" value="<%= b.publisher || '' %>"></div>
+  <div><label for="by<%= k %>">Year</label><input id="by<%= k %>" name="year" value="<%= b.year || '' %>"></div>
+</div>
+<div class="two">
+  <div><label for="bl<%= k %>">Language</label><input id="bl<%= k %>" name="language" value="<%= b.language || '' %>"></div>
+  <div><label for="bf<%= k %>">Format</label>
+    <select id="bf<%= k %>" name="format"><option value="print" <%= b.format !== 'ebook' ? 'selected' : '' %>>Paperback</option><option value="ebook" <%= b.format === 'ebook' ? 'selected' : '' %>>E-book (PDF)</option></select></div>
+</div>
+<div class="two">
+  <div><label for="bpr<%= k %>">Price (₹)</label><input id="bpr<%= k %>" name="price" inputmode="decimal" value="<%= b.price_paise ? b.price_paise / 100 : '' %>" required></div>
+  <div><label for="bs<%= k %>">Copies in stock</label><input id="bs<%= k %>" name="stock" type="number" min="0" value="<%= b.stock ?? 0 %>"></div>
+</div>
+<label for="bfile<%= k %>">E-book file name <span class="optional">(PDF placed in storage/books/)</span></label><input id="bfile<%= k %>" name="file_name" value="<%= b.file_name || '' %>">
+<label for="bd<%= k %>">Description</label><textarea id="bd<%= k %>" name="description" rows="4"><%= b.description || '' %></textarea>
+<label class="radio"><input type="checkbox" name="active" value="1" <%= b.active === 0 ? '' : 'checked' %>> Show on site</label>

@@ -1,0 +1,35 @@
+<%- include('../partials/top') %>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1>Contact</h1>
+    <p class="lead">Ask about a health concern, a class batch or a book. We reply within one working day.</p>
+  </div>
+</section>
+
+<section class="wrap prose-grid">
+  <form class="form card-form" method="post" action="/contact">
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
+    <div class="two">
+      <div><label for="name">Name</label><input id="name" name="name" value="<%= form.name || (user && user.name) || '' %>" autocomplete="name" required></div>
+      <div><label for="phone">Phone <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" value="<%= form.phone || '' %>" autocomplete="tel"></div>
+    </div>
+    <label for="email">Email</label>
+    <input id="email" name="email" type="email" value="<%= form.email || (user && user.email) || '' %>" autocomplete="email" required>
+    <label for="message">Message</label>
+    <textarea id="message" name="message" rows="6" required><%= form.message || '' %></textarea>
+    <button class="btn" type="submit">Send message</button>
+  </form>
+
+  <aside class="side-card">
+    <h2>Clinic</h2>
+    <p><%= profile.name %><br><%= profile.city %></p>
+    <h2>Phone & WhatsApp</h2>
+    <p><a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a></p>
+    <h2>Email</h2>
+    <p><a href="mailto:<%= profile.email %>"><%= profile.email %></a></p>
+  </aside>
+</section>
+
+<%- include('../partials/bottom') %>

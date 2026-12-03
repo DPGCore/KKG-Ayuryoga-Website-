@@ -1,0 +1,34 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Book orders</h1>
+  <%- include('nav') %>
+  <% if (!rows.length) { %><p class="empty">No orders yet.</p><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">#</th><th scope="col">Book</th><th scope="col">Buyer</th><th scope="col">Ship to</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    <% rows.forEach(o => { %>
+      <tr>
+        <td><%= o.id %><br><span class="muted small"><%= o.created_at.slice(0,10) %></span></td>
+        <td><%= o.title %> × <%= o.qty %></td>
+        <td><%= o.name %><br><span class="muted small"><%= o.email %></span></td>
+        <td class="small"><% if (o.format === 'print') { %><%= o.ship_name %>, <%= o.ship_phone %><br><%= o.ship_address %>, <%= o.ship_city %>, <%= o.ship_state %> <%= o.ship_pincode %><% } else { %>E-book<% } %></td>
+        <td><%= rupees(o.amount_paise) %></td>
+        <td>
+          <% if (o.status === 'pending_payment') { %><span class="status status-pending_payment"><%= statusLabel(o.status) %></span><% } else { %>
+          <form class="inline-form" method="post" action="/admin/orders/<%= o.id %>">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="sr-only" for="os-<%= o.id %>">Status</label>
+            <select id="os-<%= o.id %>" name="status">
+              <% ['paid','shipped','delivered','cancelled'].forEach(s => { %><option value="<%= s %>" <%= o.status === s ? 'selected' : '' %>><%= statusLabel(s) %></option><% }) %>
+            </select>
+            <button class="btn btn-small btn-ghost" type="submit">Save</button>
+          </form>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/bottom') %>

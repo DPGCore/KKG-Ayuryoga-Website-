@@ -1,0 +1,32 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Admin</h1>
+  <%- include('nav') %>
+  <dl class="stats">
+    <div><dt>Collected this month</dt><dd><%= rupees(stats.month) %></dd></div>
+    <div><dt>Collected in total</dt><dd><%= rupees(stats.revenue) %></dd></div>
+    <div><dt>Upcoming sessions</dt><dd><%= stats.upcoming %></dd></div>
+    <div><dt>Books to ship</dt><dd><a href="/admin/orders"><%= stats.toShip %></a></dd></div>
+    <div><dt>Registered users</dt><dd><%= stats.users %></dd></div>
+    <div><dt>Messages, last 7 days</dt><dd><a href="/admin/messages"><%= stats.messages %></a></dd></div>
+  </dl>
+  <h2>Next sessions</h2>
+  <% if (!next.length) { %>
+    <p class="empty">No upcoming confirmed sessions.</p>
+  <% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">When</th><th scope="col">Service</th><th scope="col">Client</th><th scope="col">Mode</th><th scope="col"></th></tr></thead>
+      <tbody>
+      <% next.forEach(b => { %>
+        <tr>
+          <td><%= b.date %>, <%= b.slot %></td><td><%= b.title %></td>
+          <td><%= b.name %><br><span class="muted small"><%= b.phone || b.email %></span></td>
+          <td><%= b.mode %></td>
+          <td><form method="post" action="/admin/bookings/<%= b.id %>"><input type="hidden" name="_csrf" value="<%= csrf %>"><input type="hidden" name="from" value="dash"><input type="hidden" name="status" value="completed"><button class="btn btn-small btn-ghost" type="submit">Mark completed</button></form></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+</section>
+<%- include('../partials/bottom') %>

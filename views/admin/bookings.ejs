@@ -1,0 +1,38 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Bookings</h1>
+  <%- include('nav') %>
+  <p class="filters">Show:
+    <% [['','All'],['confirmed','Confirmed'],['pending_payment','Awaiting payment'],['completed','Completed'],['cancelled','Cancelled']].forEach(([v,l]) => { %>
+      <a href="/admin/bookings<%= v ? `?status=${v}` : '' %>" <%- status === v ? 'aria-current="page"' : '' %>><%= l %></a>
+    <% }) %>
+  </p>
+  <% if (!rows.length) { %><p class="empty">No bookings match.</p><% } else { %>
+  <div class="table-wrap"><table class="table">
+    <thead><tr><th scope="col">#</th><th scope="col">When</th><th scope="col">Service</th><th scope="col">Client</th><th scope="col">Notes</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+    <tbody>
+    <% rows.forEach(b => { %>
+      <tr>
+        <td><%= b.id %></td>
+        <td><%= b.date %><br><%= b.slot %></td>
+        <td><%= b.title %><br><span class="muted small"><%= b.mode %></span></td>
+        <td><%= b.name %><br><span class="muted small"><%= b.email %><%= b.phone ? `, ${b.phone}` : '' %></span></td>
+        <td class="small"><%= b.notes %></td>
+        <td><%= rupees(b.amount_paise) %></td>
+        <td>
+          <form class="inline-form" method="post" action="/admin/bookings/<%= b.id %>">
+            <input type="hidden" name="_csrf" value="<%= csrf %>">
+            <label class="sr-only" for="bs-<%= b.id %>">Status</label>
+            <select id="bs-<%= b.id %>" name="status">
+              <% ['pending_payment','confirmed','completed','cancelled'].forEach(s => { %><option value="<%= s %>" <%= b.status === s ? 'selected' : '' %>><%= statusLabel(s) %></option><% }) %>
+            </select>
+            <button class="btn btn-small btn-ghost" type="submit">Save</button>
+          </form>
+        </td>
+      </tr>
+    <% }) %>
+    </tbody>
+  </table></div>
+  <% } %>
+</section>
+<%- include('../partials/bottom') %>

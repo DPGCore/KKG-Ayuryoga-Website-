@@ -1,0 +1,76 @@
+<%- include('../partials/top') %>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-text">
+      <h1>Ayurveda and yoga, planned around your day</h1>
+      <p class="lead"><%= profile.name %> is an Ayurveda physician (BAMS, Reg. No. <%= profile.regNo %>), a Yoga Alliance certified teacher and a professor of Swasthavritta. She offers consultations, yoga therapy, Reiki healing and classes online and in Panipat.</p>
+      <div class="actions">
+        <a class="btn" href="/services/ayurveda-consultation">Book a consultation</a>
+        <a class="btn btn-ghost" href="/services">See all services and fees</a>
+      </div>
+    </div>
+    <div class="hero-clock">
+      <%- include('../partials/clock') %>
+    </div>
+  </div>
+</section>
+
+<section class="band">
+  <div class="wrap">
+    <% const groups = ['consultation', 'teaching', 'dinacharya']; %>
+    <% groups.forEach(cat => { const list = services.filter(s => s.category === cat); if (!list.length) return; %>
+      <div class="svc-group">
+        <h2><%= categoryLabels[cat] %></h2>
+        <%- include('../partials/service-list', { list }) %>
+      </div>
+    <% }) %>
+  </div>
+</section>
+
+<section class="about-strip">
+  <div class="wrap split">
+    <div>
+      <h2>Two decades in practice</h2>
+      <p>Since 2003 Dr. Anup Lata has worked as an Ayurvedic Medical Officer in hospitals and a government dispensary, as a consultant in Ahmedabad and Haryana, and as Assistant Professor of Swasthavritta at Satya Ayurvedic Medical College. She also holds a Master of Public Health and an M.Sc. in Preksha Meditation & Yoga.</p>
+      <p><a class="text-link" href="/about">Read her full profile</a></p>
+    </div>
+    <ul class="facts">
+      <li><strong>BAMS</strong> MDU Rohtak</li>
+      <li><strong>MPH</strong> MUIT Lucknow</li>
+      <li><strong>M.Sc. Yoga</strong> JVBI Ladnun</li>
+      <li><strong>300-hour YTT</strong> Yoga Alliance</li>
+      <li><strong>Reiki Level 3</strong> practitioner</li>
+      <li><strong>Ministry of AYUSH</strong> appreciation, every International Day of Yoga since the 6th</li>
+    </ul>
+  </div>
+</section>
+
+<% if (books.length) { %>
+<section class="band band-plain">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>Books by Dr. Anup Lata</h2>
+      <a class="text-link" href="/books">All books</a>
+    </div>
+    <div class="book-row">
+      <% books.forEach(b => { %>
+        <%- include('../partials/book-card', { b }) %>
+      <% }) %>
+    </div>
+  </div>
+</section>
+<% } %>
+
+<section class="cta-band">
+  <div class="wrap cta-inner">
+    <h2>Not sure which service fits?</h2>
+    <p>Call or write with your concern and we will suggest where to start.</p>
+    <div class="actions">
+      <a class="btn btn-light" href="tel:<%= profile.phone.replace(/\s/g, '') %>">Call <%= profile.phone %></a>
+      <a class="btn btn-outline-light" href="/contact">Send a message</a>
+    </div>
+  </div>
+</section>
+
+<%- include('../partials/bottom') %>

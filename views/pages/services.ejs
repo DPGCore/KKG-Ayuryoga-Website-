@@ -1,0 +1,20 @@
+<%- include('../partials/top') %>
+
+<section class="page-head">
+  <div class="wrap">
+    <h1>Services and fees</h1>
+    <p class="lead">Book online and pay securely by UPI, card or netbanking. Every session is available online by video call or in person in Panipat.</p>
+  </div>
+</section>
+
+<section class="wrap">
+  <% ['consultation', 'teaching', 'dinacharya'].forEach(cat => { const list = services.filter(s => s.category === cat); if (!list.length) return; %>
+    <div class="svc-group" id="<%= cat %>">
+      <h2><%= categoryLabels[cat] %></h2>
+      <%- include('../partials/service-list', { list }) %>
+    </div>
+  <% }) %>
+  <p class="muted small">Fees include all taxes. For classes, the fee covers one month. See the <a href="/refund-policy">cancellation and refund policy</a>.</p>
+</section>
+
+<%- include('../partials/bottom') %>

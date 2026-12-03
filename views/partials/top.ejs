@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title><%= title ? `${title} – ${profile.brand}` : `${profile.brand} – ${profile.name}, Ayurveda & Yoga, Panipat` %></title>
+  <meta name="description" content="Ayurveda consultation, yoga therapy, Reiki healing, dinacharya schedules, Ayurveda and yoga classes, BAMS teaching and books by <%= profile.name %>, Panipat.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/style.css?v=1">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="wordmark" href="/" aria-label="<%= profile.brand %> home">
+      <svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="18" fill="none" stroke="currentColor" stroke-width="2"/><path d="M20 6c6 7 6 21 0 28C14 27 14 13 20 6z" fill="currentColor"/></svg>
+      <span><span class="wm-main">KKG AyurYoga</span><span class="wm-sub"><%= profile.name %></span></span>
+    </a>
+    <button class="nav-btn" type="button" aria-expanded="false" aria-controls="site-nav" aria-label="Menu"><span></span><span></span><span></span></button>
+    <nav class="nav" id="site-nav" aria-label="Main">
+        <% const links = [['/about','About'],['/services','Services'],['/dinacharya','Dinacharya'],['/books','Books'],['/contact','Contact']]; %>
+        <% links.forEach(([href, label]) => { %>
+          <a href="<%= href %>" <%- path.startsWith(href) ? 'aria-current="page"' : '' %>><%= label %></a>
+        <% }) %>
+        <% if (user) { %>
+          <% if (user.role === 'admin') { %><a href="/admin" <%- path.startsWith('/admin') ? 'aria-current="page"' : '' %>>Admin</a><% } %>
+          <a class="nav-account" href="/account">My account</a>
+        <% } else { %>
+          <a href="/login">Log in</a>
+          <a class="btn btn-small" href="/signup">Sign up</a>
+        <% } %>
+    </nav>
+  </div>
+</header>
+<main id="main">
+<% if (flash) { %>
+  <div class="wrap"><p class="notice notice-<%= flash.type %>" role="status"><%= flash.text %></p></div>
+<% } %>

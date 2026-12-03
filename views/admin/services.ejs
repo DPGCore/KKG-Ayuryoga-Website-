@@ -1,0 +1,24 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Services & fees</h1>
+  <%- include('nav') %>
+  <p class="muted">Change a fee or wording and press Save. Untick “Show on site” to hide a service.</p>
+  <% rows.forEach(s => { %>
+    <details class="edit-row">
+      <summary><span><%= s.title %></span><span class="muted"><%= categoryLabels[s.category] %></span><strong><%= rupees(s.fee_paise) %></strong><% if (!s.active) { %><span class="status status-cancelled">Hidden</span><% } %></summary>
+      <form class="form" method="post" action="/admin/services/<%= s.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrf %>">
+        <div class="two">
+          <div><label for="t<%= s.id %>">Title</label><input id="t<%= s.id %>" name="title" value="<%= s.title %>" required></div>
+          <div><label for="f<%= s.id %>">Fee (₹)</label><input id="f<%= s.id %>" name="fee" inputmode="decimal" value="<%= s.fee_paise / 100 %>" required></div>
+        </div>
+        <label for="d<%= s.id %>">Duration</label><input id="d<%= s.id %>" name="duration" value="<%= s.duration %>">
+        <label for="s<%= s.id %>">Short summary</label><input id="s<%= s.id %>" name="summary" value="<%= s.summary %>" required>
+        <label for="x<%= s.id %>">Full description</label><textarea id="x<%= s.id %>" name="details" rows="4"><%= s.details %></textarea>
+        <label class="radio"><input type="checkbox" name="active" value="1" <%= s.active ? 'checked' : '' %>> Show on site</label>
+        <button class="btn" type="submit">Save</button>
+      </form>
+    </details>
+  <% }) %>
+</section>
+<%- include('../partials/bottom') %>

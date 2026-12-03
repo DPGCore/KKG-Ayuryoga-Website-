@@ -1,0 +1,22 @@
+<%- include('../partials/top') %>
+<section class="wrap admin">
+  <h1>Books</h1>
+  <%- include('nav') %>
+  <% rows.forEach(b => { %>
+    <details class="edit-row">
+      <summary><span><%= b.title %></span><span class="muted"><%= b.format === 'ebook' ? 'E-book' : `${b.stock} in stock` %></span><strong><%= rupees(b.price_paise) %></strong><% if (!b.active) { %><span class="status status-cancelled">Hidden</span><% } %></summary>
+      <form class="form" method="post" action="/admin/books/<%= b.id %>">
+        <%- include('book-fields', { b }) %>
+        <button class="btn" type="submit">Save</button>
+      </form>
+    </details>
+  <% }) %>
+  <details class="edit-row" <%= rows.length ? '' : 'open' %>>
+    <summary><span>Add a book</span></summary>
+    <form class="form" method="post" action="/admin/books">
+      <%- include('book-fields', { b: {} }) %>
+      <button class="btn" type="submit">Add book</button>
+    </form>
+  </details>
+</section>
+<%- include('../partials/bottom') %>

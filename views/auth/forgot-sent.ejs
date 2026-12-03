@@ -1,0 +1,10 @@
+<%- include('../partials/top') %>
+<section class="wrap auth">
+  <h1>Check your email</h1>
+  <p class="auth-intro">If an account exists for <strong><%= email %></strong>, a reset link is on its way. The link works for 1 hour. Check your spam folder if you don't see it in a few minutes.</p>
+  <% if (devLink) { %>
+    <p class="notice notice-info">Development mode: email is not set up yet, so here is the link: <a href="<%= devLink %>">Open reset link</a></p>
+  <% } %>
+  <p class="auth-alt"><a href="/forgot-password">Send it again</a> or <a href="/login">go back to log in</a></p>
+</section>
+<%- include('../partials/bottom') %>

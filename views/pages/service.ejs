@@ -1,0 +1,59 @@
+<%- include('../partials/top') %>
+
+<section class="page-head">
+  <div class="wrap">
+    <p class="crumb"><a href="/services">Services</a> / <%= categoryLabels[service.category] %></p>
+    <h1><%= service.title %></h1>
+    <p class="lead"><%= service.summary %></p>
+  </div>
+</section>
+
+<section class="wrap prose-grid">
+  <div class="prose">
+    <p><%= service.details %></p>
+    <dl class="dl dl-inline">
+      <dt>Duration</dt><dd><%= service.duration %></dd>
+      <dt>Fee</dt><dd><%= rupees(service.fee_paise) %></dd>
+      <dt>Where</dt><dd>Online video call, or in person in Panipat</dd>
+    </dl>
+    <% if (service.category === 'teaching') { %><p class="muted small">For classes, choose the date and time of your first class. Later classes are scheduled with you after payment.</p><% } %>
+  </div>
+
+  <form class="side-card form" method="post" action="/services/<%= service.slug %>/book" data-booking>
+    <h2>Book and pay</h2>
+    <input type="hidden" name="_csrf" value="<%= csrf %>">
+    <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
+
+    <label for="date">Date</label>
+    <input type="date" id="date" name="date" min="<%= today %>" value="<%= form.date || '' %>" required>
+
+    <fieldset class="slots">
+      <legend>Time (IST)</legend>
+      <div class="slot-grid">
+        <% slots.forEach(s => { const busy = taken.includes(s); %>
+          <label class="slot<%= busy ? ' is-taken' : '' %>">
+            <input type="radio" name="slot" value="<%= s %>" <%= form.slot === s ? 'checked' : '' %> <%= busy ? 'disabled' : '' %> required>
+            <span><%= s %></span>
+          </label>
+        <% }) %>
+      </div>
+      <p class="hint" data-slot-hint>Booked times are greyed out.</p>
+    </fieldset>
+
+    <fieldset>
+      <legend>How would you like to meet?</legend>
+      <% Object.entries(modes).forEach(([k, v], i) => { %>
+        <label class="radio"><input type="radio" name="mode" value="<%= k %>" <%= (form.mode ? form.mode === k : i === 0) ? 'checked' : '' %>> <%= v %></label>
+      <% }) %>
+    </fieldset>
+
+    <label for="notes">Your health concern or goal <span class="optional">(optional)</span></label>
+    <textarea id="notes" name="notes" rows="4" maxlength="2000"><%= form.notes || '' %></textarea>
+
+    <p class="total">Total <strong><%= rupees(service.fee_paise) %></strong></p>
+    <button class="btn btn-block" type="submit"><%= user ? `Continue to payment` : 'Log in to book' %></button>
+    <% if (!user) { %><p class="hint">New here? <a href="/signup">Create an account</a> in a minute.</p><% } %>
+  </form>
+</section>
+
+<%- include('../partials/bottom') %>

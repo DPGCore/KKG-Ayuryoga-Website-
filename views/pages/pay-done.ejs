@@ -1,0 +1,19 @@
+<%- include('../partials/top') %>
+
+<section class="wrap narrow pay">
+  <svg class="done-mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="M14 25l7 7 13-15"/></svg>
+  <h1>Payment received</h1>
+  <div class="summary">
+    <p class="summary-item"><%= item.title %></p>
+    <% if (item.line) { %><p class="muted"><%= item.line %></p><% } %>
+    <p class="summary-total"><span>Paid</span><strong><%= rupees(payment.amount_paise) %></strong></p>
+    <p class="muted small">Reference <%= payment.provider_payment_id %></p>
+  </div>
+  <p><%= payment.kind === 'booking'
+      ? 'Your session is confirmed. For online sessions, the video call link is sent to your phone or email before the session.'
+      : 'Your order is confirmed. Paperbacks ship in 3–5 working days; e-books can be downloaded from your account.' %></p>
+  <p>A confirmation email is on its way.</p>
+  <div class="actions"><a class="btn" href="/account">Go to my account</a><a class="btn btn-ghost" href="/">Back to home</a></div>
+</section>
+
+<%- include('../partials/bottom') %>

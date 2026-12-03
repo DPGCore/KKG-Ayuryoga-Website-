@@ -1,0 +1,25 @@
+</main>
+<footer class="site-footer">
+  <div class="wrap footer-grid">
+    <div>
+      <p class="footer-name"><%= profile.name %></p>
+      <p>BAMS, MPH, M.Sc. Yoga<br>Reg. No. <%= profile.regNo %><br>Yoga Alliance YSID <%= profile.yogaAllianceId %></p>
+      <p><%= profile.city %></p>
+    </div>
+    <div>
+      <p class="footer-head">Reach us</p>
+      <p><a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a><br>
+         <a href="mailto:<%= profile.email %>"><%= profile.email %></a></p>
+    </div>
+    <div>
+      <p class="footer-head">Site</p>
+      <p><a href="/services">Services & fees</a><br><a href="/books">Books</a><br><a href="/terms">Terms</a><br><a href="/privacy">Privacy</a><br><a href="/refund-policy">Cancellation & refunds</a></p>
+    </div>
+  </div>
+  <div class="wrap footer-note">
+    <p>Ayurvedic and yoga guidance complements, and does not replace, emergency or specialist medical care. © <%= new Date().getFullYear() %> <%= profile.brand %></p>
+  </div>
+</footer>
+<script src="/js/main.js?v=1" defer></script>
+</body>
+</html>

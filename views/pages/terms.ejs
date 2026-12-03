@@ -1,0 +1,16 @@
+<%- include('../partials/top') %>
+<section class="page-head"><div class="wrap"><h1>Terms & conditions</h1></div></section>
+<section class="wrap prose narrow-prose">
+  <p>This website is operated by <%= profile.name %>, <%= profile.city %>. By booking a service or buying a book here you agree to these terms.</p>
+  <h2>Services</h2>
+  <p>Consultations, yoga therapy, Reiki healing, dinacharya plans and classes are offered online and in person. Ayurvedic and yoga guidance complements, and does not replace, emergency or specialist medical care. Tell us about existing conditions, medicines and pregnancy before your session.</p>
+  <h2>Bookings and payment</h2>
+  <p>A booking is confirmed only after full payment. Prices are in Indian rupees and include applicable taxes. Payments are processed by Razorpay; card and bank details are handled by Razorpay and are not stored on this website.</p>
+  <h2>Books</h2>
+  <p>Paperbacks are shipped within India in 3–5 working days after payment. E-books are for personal use and may not be shared or resold.</p>
+  <h2>Accounts</h2>
+  <p>Keep your password private. You are responsible for activity on your account.</p>
+  <h2>Contact</h2>
+  <p>Questions about these terms: <a href="mailto:<%= profile.email %>"><%= profile.email %></a>, <%= profile.phone %>.</p>
+</section>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,9 @@
+<article class="book">
+  <a class="book-cover" href="/books/<%= b.slug %>" aria-hidden="true" tabindex="-1">
+    <span class="cover-title"><%= b.title %></span>
+    <span class="cover-author"><%= profile.name %></span>
+  </a>
+  <h3><a href="/books/<%= b.slug %>"><%= b.title %></a></h3>
+  <p class="book-pub"><%= b.publisher %><%= b.year ? `, ${b.year}` : '' %></p>
+  <p class="book-price"><%= rupees(b.price_paise) %> <span><%= b.format === 'ebook' ? 'E-book' : 'Paperback' %></span></p>
+</article>

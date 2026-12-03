@@ -1,0 +1,58 @@
+<%- include('../partials/top') %>
+<section class="wrap account">
+  <div class="account-head">
+    <div>
+      <h1>Namaste, <%= user.name.split(' ')[0] %></h1>
+      <p class="muted"><%= user.email %><%= user.phone ? `, ${user.phone}` : '' %></p>
+    </div>
+    <div class="actions">
+      <a class="btn btn-ghost" href="/account/settings">Account settings</a>
+      <form method="post" action="/logout"><input type="hidden" name="_csrf" value="<%= csrf %>"><button class="btn btn-ghost" type="submit">Log out</button></form>
+    </div>
+  </div>
+
+  <h2>My bookings</h2>
+  <% if (!bookings.length) { %>
+    <p class="empty">No bookings yet. <a href="/services">Choose a service</a> to book your first session.</p>
+  <% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">#</th><th scope="col">Service</th><th scope="col">Date & time</th><th scope="col">Mode</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      <% bookings.forEach(b => { %>
+        <tr>
+          <td><%= b.id %></td>
+          <td><a href="/services/<%= b.slug %>"><%= b.title %></a></td>
+          <td><%= b.date %>, <%= b.slot %></td>
+          <td><%= b.mode %></td>
+          <td><%= rupees(b.amount_paise) %></td>
+          <td><span class="status status-<%= b.status %>"><%= statusLabel(b.status) %></span>
+            <% if (b.status === 'pending_payment' && b.payment_id) { %> <a href="/pay/<%= b.payment_id %>">Pay now</a><% } %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+
+  <h2>My book orders</h2>
+  <% if (!orders.length) { %>
+    <p class="empty">No orders yet. <a href="/books">Browse the books</a>.</p>
+  <% } else { %>
+    <div class="table-wrap"><table class="table">
+      <thead><tr><th scope="col">#</th><th scope="col">Book</th><th scope="col">Copies</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
+      <tbody>
+      <% orders.forEach(o => { %>
+        <tr>
+          <td><%= o.id %></td>
+          <td><%= o.title %></td>
+          <td><%= o.qty %></td>
+          <td><%= rupees(o.amount_paise) %></td>
+          <td><span class="status status-<%= o.status %>"><%= statusLabel(o.status) %></span>
+            <% if (o.status === 'pending_payment' && o.payment_id) { %> <a href="/pay/<%= o.payment_id %>">Pay now</a><% } %>
+            <% if (o.format === 'ebook' && o.file_name && ['paid','delivered'].includes(o.status)) { %> <a href="/account/download/<%= o.id %>">Download</a><% } %></td>
+        </tr>
+      <% }) %>
+      </tbody>
+    </table></div>
+  <% } %>
+</section>
+<%- include('../partials/bottom') %>

@@ -1,0 +1,12 @@
+<ul class="svc-list">
+  <% list.forEach(s => { %>
+    <li class="svc">
+      <div class="svc-main">
+        <h3><a href="/services/<%= s.slug %>"><%= s.title %></a></h3>
+        <p><%= s.summary %></p>
+      </div>
+      <p class="svc-meta"><span class="svc-fee"><%= rupees(s.fee_paise) %></span><span class="svc-dur"><%= s.duration %></span></p>
+      <a class="btn btn-ghost" href="/services/<%= s.slug %>">Book</a>
+    </li>
+  <% }) %>
+</ul>
