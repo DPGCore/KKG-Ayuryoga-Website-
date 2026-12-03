@@ -18,10 +18,10 @@ function csrf(req, res, next) {
   next();
 }
 
-function loadUser(req, res, next) {
+async function loadUser(req, res, next) {
   res.locals.user = null;
   if (req.session.userId) {
-    const user = db.prepare('SELECT id, name, email, phone, role FROM users WHERE id = ?').get(req.session.userId);
+    const user = await db.get('SELECT id, name, email, phone, role FROM users WHERE id = ?', req.session.userId);
     if (user) {
       req.user = user;
       res.locals.user = user;

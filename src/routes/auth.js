@@ -42,15 +42,15 @@ router.post('/signup', authLimiter, async (req, res, next) => {
   else if (!emailOk(form.email)) error = 'Enter a valid email address.';
   else if (form.phone && !/^[+0-9 \-]{8,20}$/.test(form.phone)) error = 'Enter a valid phone number.';
   else error = passwordProblem(password) || (password !== req.body.confirm ? 'The two passwords do not match.' : null);
-  if (!error && db.prepare('SELECT 1 FROM users WHERE email = ?').get(form.email)) {
+  if (!error && (await db.get('SELECT 1 FROM users WHERE email = ?', form.email))) {
     error = 'An account with this email already exists. Log in or reset your password.';
   }
   if (error) return res.status(400).render('auth/signup', { title: 'Create account', form, error });
 
   const hash = await bcrypt.hash(password, 12);
   const role = process.env.ADMIN_EMAIL && process.env.ADMIN_EMAIL.toLowerCase() === form.email ? 'admin' : 'user';
-  const info = db.prepare('INSERT INTO users (name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?)')
-    .run(form.name, form.email, form.phone || null, hash, role);
+  const info = await db.run('INSERT INTO users (name, email, phone, password_hash, role) VALUES (?, ?, ?, ?, ?) RETURNING id',
+    form.name, form.email, form.phone || null, hash, role);
 
   sendMail({
     to: form.email,
@@ -58,7 +58,7 @@ router.post('/signup', authLimiter, async (req, res, next) => {
     text: `Namaste ${form.name},\n\nYour account is ready. You can now book consultations and classes, and buy books at ${baseUrl(req)}.\n\n${profile.name}`,
   }).catch(() => {});
 
-  logIn(req, info.lastInsertRowid, (err, to) => {
+  logIn(req, info.id, (err, to) => {
     if (err) return next(err);
     req.session.flash = { type: 'success', text: `Welcome, ${form.name}. Your account is ready.` };
     res.redirect(to);
@@ -73,7 +73,7 @@ router.get('/login', (req, res) => {
 router.post('/login', authLimiter, async (req, res, next) => {
   const email = String(req.body.email || '').trim().toLowerCase();
   const password = String(req.body.password || '');
-  const user = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+  const user = await db.get('SELECT * FROM users WHERE email = ?', email);
   const ok = user ? await bcrypt.compare(password, user.password_hash) : await bcrypt.compare(password, '$2a$12$invalidinvalidinvalidinvalidinvalidinvalidinvalidinva');
   if (!user || !ok) {
     return res.status(401).render('auth/login', { title: 'Log in', form: { email }, error: 'Email or password is incorrect.' });
@@ -95,14 +95,14 @@ router.get('/forgot-password', (req, res) => res.render('auth/forgot', { title: 
 
 router.post('/forgot-password', authLimiter, async (req, res) => {
   const email = String(req.body.email || '').trim().toLowerCase();
-  const user = emailOk(email) ? db.prepare('SELECT * FROM users WHERE email = ?').get(email) : null;
+  const user = emailOk(email) ? await db.get('SELECT * FROM users WHERE email = ?', email) : null;
   let devLink = null;
   if (user) {
     const token = crypto.randomBytes(32).toString('hex');
     const hash = crypto.createHash('sha256').update(token).digest('hex');
-    db.prepare('UPDATE password_resets SET used = 1 WHERE user_id = ? AND used = 0').run(user.id);
-    db.prepare('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)')
-      .run(user.id, hash, Date.now() + 60 * 60 * 1000);
+    await db.run('UPDATE password_resets SET used = true WHERE user_id = ? AND NOT used', user.id);
+    await db.run('INSERT INTO password_resets (user_id, token_hash, expires_at) VALUES (?, ?, ?)',
+      user.id, hash, Date.now() + 60 * 60 * 1000);
     const link = `${baseUrl(req)}/reset-password/${token}`;
     await sendMail({
       to: user.email,
@@ -115,32 +115,32 @@ router.post('/forgot-password', authLimiter, async (req, res) => {
   res.render('auth/forgot-sent', { title: 'Check your email', email, devLink });
 });
 
-function findReset(token) {
+async function findReset(token) {
   if (!/^[a-f0-9]{64}$/.test(token)) return null;
   const hash = crypto.createHash('sha256').update(token).digest('hex');
-  const r = db.prepare('SELECT * FROM password_resets WHERE token_hash = ?').get(hash);
-  if (!r || r.used || r.expires_at < Date.now()) return null;
+  const r = await db.get('SELECT * FROM password_resets WHERE token_hash = ?', hash);
+  if (!r || r.used || Number(r.expires_at) < Date.now()) return null;
   return r;
 }
 
-router.get('/reset-password/:token', (req, res) => {
-  const r = findReset(req.params.token);
+router.get('/reset-password/:token', async (req, res) => {
+  const r = await findReset(req.params.token);
   res.render('auth/reset', { title: 'Set a new password', token: req.params.token, valid: Boolean(r) });
 });
 
 router.post('/reset-password/:token', authLimiter, async (req, res, next) => {
-  const r = findReset(req.params.token);
+  const r = await findReset(req.params.token);
   if (!r) return res.render('auth/reset', { title: 'Set a new password', token: req.params.token, valid: false });
   const password = String(req.body.password || '');
   const error = passwordProblem(password) || (password !== req.body.confirm ? 'The two passwords do not match.' : null);
   if (error) return res.status(400).render('auth/reset', { title: 'Set a new password', token: req.params.token, valid: true, error });
   const hash = await bcrypt.hash(password, 12);
-  db.transaction(() => {
-    db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hash, r.user_id);
-    db.prepare('UPDATE password_resets SET used = 1 WHERE user_id = ?').run(r.user_id);
+  await db.tx(async (t) => {
+    await t.run('UPDATE users SET password_hash = ? WHERE id = ?', hash, r.user_id);
+    await t.run('UPDATE password_resets SET used = true WHERE user_id = ?', r.user_id);
     // Sign out every other session of this user.
-    db.prepare(`DELETE FROM sessions WHERE json_extract(sess, '$.userId') = ?`).run(r.user_id);
-  })();
+    await t.run(`DELETE FROM sessions WHERE sess->>'userId' = ?`, String(r.user_id));
+  });
   logIn(req, r.user_id, (err) => {
     if (err) return next(err);
     req.session.flash = { type: 'success', text: 'Password changed. You are now logged in.' };

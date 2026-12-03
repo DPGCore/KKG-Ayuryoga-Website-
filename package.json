@@ -19,19 +19,22 @@
   },
   "homepage": "https://github.com/DPGCore/KKG-Ayuryoga-Website-#readme",
   "dependencies": {
+    "@vercel/functions": "^3.12.1",
     "bcryptjs": "^3.0.3",
-    "better-sqlite3": "^13.2.0",
-    "better-sqlite3-session-store": "^0.1.0",
     "dotenv": "^18.0.10",
     "ejs": "^7.0.2",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
     "express-session": "^1.19.0",
     "helmet": "^8.3.0",
-    "nodemailer": "^10.6.3"
+    "nodemailer": "^10.6.3",
+    "pg": "^8.23.1"
   },
   "engines": {
     "node": ">=20"
   },
-  "private": true
+  "private": true,
+  "devDependencies": {
+    "@electric-sql/pglite": "^0.6.1"
+  }
 }

@@ -20,4 +20,12 @@ const categoryLabels = {
   dinacharya: 'Dinacharya schedules',
 };
 
-module.exports = { rupees, statusLabel, categoryLabels };
+// Date/time in India, e.g. "3 Dec 2026, 8:45 pm" (or just the date).
+const fmtDate = (d, withTime = true) => {
+  if (!d) return '';
+  const opts = { timeZone: 'Asia/Kolkata', day: 'numeric', month: 'short', year: 'numeric' };
+  if (withTime) Object.assign(opts, { hour: 'numeric', minute: '2-digit' });
+  return new Date(d).toLocaleString('en-IN', opts);
+};
+
+module.exports = { rupees, statusLabel, categoryLabels, fmtDate };

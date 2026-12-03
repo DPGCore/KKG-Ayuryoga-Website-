@@ -11,7 +11,7 @@ A complete website for Dr. Anup Lata's Ayurveda and yoga practice (Panipat, Hary
 - Admin panel (`/admin`): earnings, upcoming sessions, bookings, book orders (mark shipped/delivered), payments, edit fees and services, add/edit books, users, contact messages
 - Security: bcrypt password hashing, CSRF protection, rate limiting on login/signup/reset, secure session cookies, Helmet security headers with CSP
 
-Stack: Node.js 20+, Express 5, EJS, SQLite (`better-sqlite3`). No build step.
+Stack: Node.js 20+, Express 5, EJS, Postgres (Neon in production; embedded PGlite for local development and tests). No build step. Deploys to Vercel as an Express app.
 
 ## Run locally
 
@@ -19,21 +19,30 @@ Stack: Node.js 20+, Express 5, EJS, SQLite (`better-sqlite3`). No build step.
 npm install
 cp .env.example .env      # for local testing, you can leave most values empty
 npm start                 # http://localhost:3000
-npm test                  # end-to-end tests
+npm test                  # end-to-end tests (embedded Postgres)
 ```
 
 Without Razorpay keys, the payment page shows a **test payment** button (development only), so you can try the full flow. Without SMTP settings, emails are printed to the console and the password reset link is shown on screen (development only).
 
-## Go live
+## Go live on Vercel
 
-1. **Server**: any host that runs Node.js with a persistent disk (Hostinger Node.js hosting / VPS, Railway, Render, DigitalOcean). The SQLite database is stored in `data/app.db` (or `DATABASE_PATH`); back it up regularly.
-2. **Environment variables** (see `.env.example`): `NODE_ENV=production`, `BASE_URL`, `SESSION_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`.
-3. **Razorpay**: create an account at razorpay.com and complete KYC. Put the live `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET` in the environment. Under Webhooks, add `https://your-domain.com/webhooks/razorpay` with events `payment.captured` and `order.paid`, and set `RAZORPAY_WEBHOOK_SECRET`. Razorpay asks for the Terms, Privacy and Refund pages during activation; they are at `/terms`, `/privacy` and `/refund-policy`.
-4. **Email**: set `SMTP_*`. For Gmail, turn on 2-step verification and create an App Password; use `smtp.gmail.com`, port `465`.
-5. Log in with `ADMIN_EMAIL` and open `/admin` to set the real fees and book prices.
+1. Import the GitHub repo in Vercel (preset **Express**, root `./`) and deploy.
+2. Project → **Storage** → **Create Database** → **Neon** → connect it to the project. This sets `DATABASE_URL`; the tables and the services/books are created automatically on the first request.
+3. Project → **Settings → Environment Variables**:
+   - `NODE_ENV` = `production`
+   - `SESSION_SECRET` = a long random string
+   - `ADMIN_EMAIL` and `ADMIN_PASSWORD`: the admin account is created with these
+   - `BASE_URL` = your site address, e.g. `https://kkg-ayuryoga-website-nu.vercel.app`
+   - Until Razorpay is set up: `ALLOW_DEMO_PAYMENTS` = `true`
+4. **Deployments** → latest → **Redeploy**.
+5. **Razorpay**: create an account at razorpay.com and complete KYC. Add `RAZORPAY_KEY_ID` and `RAZORPAY_KEY_SECRET`, and remove `ALLOW_DEMO_PAYMENTS`. Under Webhooks, add `https://your-domain/webhooks/razorpay` with events `payment.captured` and `order.paid`, and set `RAZORPAY_WEBHOOK_SECRET`. Razorpay asks for the Terms, Privacy and Refund pages during activation; they are at `/terms`, `/privacy` and `/refund-policy`.
+6. **Email** (password reset, confirmations): set `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`. For Gmail: turn on 2-step verification, create an App Password, and use `smtp.gmail.com`, port `465`.
+7. Log in with `ADMIN_EMAIL` and open `/admin` to set the real fees and book prices.
+
+The site also runs on any Node.js host: set `DATABASE_URL` to a Postgres database and run `npm start`.
 
 ## Editing content
 - Profile, experience, education, awards: `src/content.js`
 - Fees, service text, books, stock: admin panel at `/admin` (stored in the database)
-- E-books: put the PDF in `storage/books/` and enter its file name in the book's admin form
+- E-books: commit the PDF to `storage/books/` (keep the repo private) and enter its file name in the book's admin form
 - Colours and fonts: `public/css/style.css`

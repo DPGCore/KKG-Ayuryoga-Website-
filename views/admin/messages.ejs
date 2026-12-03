@@ -5,7 +5,7 @@
   <% if (!rows.length) { %><p class="empty">No messages yet.</p><% } %>
   <% rows.forEach(m => { %>
     <article class="message">
-      <p><strong><%= m.name %></strong> <a href="mailto:<%= m.email %>"><%= m.email %></a><%= m.phone ? `, ${m.phone}` : '' %> <span class="muted small"><%= m.created_at %></span></p>
+      <p><strong><%= m.name %></strong> <a href="mailto:<%= m.email %>"><%= m.email %></a><%= m.phone ? `, ${m.phone}` : '' %> <span class="muted small"><%= fmtDate(m.created_at) %></span></p>
       <p class="pre"><%= m.message %></p>
     </article>
   <% }) %>

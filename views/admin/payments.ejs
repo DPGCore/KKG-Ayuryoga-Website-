@@ -14,7 +14,7 @@
         <td><%= rupees(p.amount_paise) %></td>
         <td class="small"><%= p.provider || '' %><br><%= p.provider_payment_id || '' %></td>
         <td><span class="status status-<%= p.status === 'paid' ? 'paid' : 'pending_payment' %>"><%= p.status === 'paid' ? 'Paid' : 'Not paid' %></span></td>
-        <td class="small"><%= p.paid_at || '' %></td>
+        <td class="small"><%= fmtDate(p.paid_at) %></td>
       </tr>
     <% }) %>
     </tbody>

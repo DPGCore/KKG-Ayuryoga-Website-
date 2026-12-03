@@ -31,7 +31,7 @@ async function createRazorpayOrder(payment) {
   });
   const data = await res.json();
   if (!res.ok) throw new Error(data?.error?.description || 'Could not create Razorpay order');
-  db.prepare('UPDATE payments SET provider = ?, provider_order_id = ? WHERE id = ?').run('razorpay', data.id, payment.id);
+  await db.run('UPDATE payments SET provider = ?, provider_order_id = ? WHERE id = ?', 'razorpay', data.id, payment.id);
   return data.id;
 }
 
@@ -52,34 +52,36 @@ function verifyWebhookSignature(rawBody, signature) {
   return safeEqual(expected, signature || '');
 }
 
-function describe(payment) {
+async function describe(payment) {
   if (payment.kind === 'booking') {
-    const b = db.prepare(`SELECT b.*, s.title FROM bookings b JOIN services s ON s.id = b.service_id WHERE b.id = ?`).get(payment.ref_id);
+    const b = await db.get(`SELECT b.*, s.title FROM bookings b JOIN services s ON s.id = b.service_id WHERE b.id = ?`, payment.ref_id);
     return { title: b ? b.title : 'Booking', line: b ? `${b.date}, ${b.slot} (${b.mode})` : '' };
   }
-  const o = db.prepare(`SELECT o.*, bk.title FROM orders o JOIN books bk ON bk.id = o.book_id WHERE o.id = ?`).get(payment.ref_id);
+  const o = await db.get(`SELECT o.*, bk.title FROM orders o JOIN books bk ON bk.id = o.book_id WHERE o.id = ?`, payment.ref_id);
   return { title: o ? o.title : 'Book order', line: o ? `Quantity ${o.qty}` : '' };
 }
 
 // Idempotent: safe to call from both the checkout callback and the webhook.
-const markPaid = db.transaction((paymentId, providerPaymentId, provider) => {
-  const p = db.prepare('SELECT * FROM payments WHERE id = ?').get(paymentId);
-  if (!p || p.status === 'paid') return { payment: p, changed: false };
-  db.prepare(`UPDATE payments SET status = 'paid', provider = ?, provider_payment_id = ?, paid_at = datetime('now') WHERE id = ?`)
-    .run(provider, providerPaymentId, p.id);
-  if (p.kind === 'booking') {
-    db.prepare(`UPDATE bookings SET status = 'confirmed' WHERE id = ?`).run(p.ref_id);
-  } else {
-    const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(p.ref_id);
-    db.prepare(`UPDATE orders SET status = 'paid' WHERE id = ?`).run(p.ref_id);
-    db.prepare(`UPDATE books SET stock = MAX(stock - ?, 0) WHERE id = ? AND format = 'print'`).run(o.qty, o.book_id);
-  }
-  return { payment: { ...p, status: 'paid' }, changed: true };
-});
+const markPaid = (paymentId, providerPaymentId, provider) =>
+  db.tx(async (t) => {
+    // Row lock so the checkout callback and the webhook can't both apply it.
+    const p = await t.get('SELECT * FROM payments WHERE id = ? FOR UPDATE', paymentId);
+    if (!p || p.status === 'paid') return { payment: p, changed: false };
+    await t.run(`UPDATE payments SET status = 'paid', provider = ?, provider_payment_id = ?, paid_at = now() WHERE id = ?`,
+      provider, providerPaymentId, p.id);
+    if (p.kind === 'booking') {
+      await t.run(`UPDATE bookings SET status = 'confirmed' WHERE id = ?`, p.ref_id);
+    } else {
+      const o = await t.get('SELECT * FROM orders WHERE id = ?', p.ref_id);
+      await t.run(`UPDATE orders SET status = 'paid' WHERE id = ?`, p.ref_id);
+      await t.run(`UPDATE books SET stock = GREATEST(stock - ?, 0) WHERE id = ? AND format = 'print'`, o.qty, o.book_id);
+    }
+    return { payment: { ...p, status: 'paid' }, changed: true };
+  });
 
 async function notifyPaid(payment) {
-  const user = db.prepare('SELECT name, email FROM users WHERE id = ?').get(payment.user_id);
-  const d = describe(payment);
+  const user = await db.get('SELECT name, email FROM users WHERE id = ?', payment.user_id);
+  const d = await describe(payment);
   const amount = rupees(payment.amount_paise);
   await sendMail({
     to: user.email,

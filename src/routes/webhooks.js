@@ -18,9 +18,9 @@ router.post('/razorpay', express.raw({ type: 'application/json', limit: '1mb' })
   }
   const entity = event?.payload?.payment?.entity;
   if (entity && ['payment.captured', 'order.paid'].includes(event.event)) {
-    const p = db.prepare('SELECT * FROM payments WHERE provider_order_id = ?').get(entity.order_id);
+    const p = await db.get('SELECT * FROM payments WHERE provider_order_id = ?', entity.order_id);
     if (p && entity.amount === p.amount_paise) {
-      const result = payments.markPaid(p.id, entity.id, 'razorpay');
+      const result = await payments.markPaid(p.id, entity.id, 'razorpay');
       if (result.changed) payments.notifyPaid(result.payment).catch(() => {});
     }
   }

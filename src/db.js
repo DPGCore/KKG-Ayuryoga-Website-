@@ -1,35 +1,105 @@
+// Postgres data layer.
+// Production (Vercel): DATABASE_URL points to Neon Postgres.
+// Local dev / tests without DATABASE_URL: embedded PGlite (a real Postgres in-process),
+// stored in PGLITE_DIR (default ./data/pglite) or in memory when PGLITE_DIR=memory.
 const path = require('path');
-const fs = require('fs');
-const Database = require('better-sqlite3');
 const content = require('./content');
 
-const dbPath = process.env.DATABASE_PATH || path.join(__dirname, '..', 'data', 'app.db');
-fs.mkdirSync(path.dirname(dbPath), { recursive: true });
+// Write queries with `?` placeholders; they are numbered ($1, $2, …) here.
+const number = (sql) => {
+  let i = 0;
+  return sql.replace(/\?/g, () => `$${++i}`);
+};
 
-const db = new Database(dbPath);
-db.pragma('journal_mode = WAL');
-db.pragma('foreign_keys = ON');
+function makePgDriver() {
+  const { Pool } = require('pg');
+  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  const pool = new Pool({
+    connectionString: url,
+    max: Number(process.env.PG_POOL_MAX || 5),
+    idleTimeoutMillis: 10000,
+    ssl: /localhost|127\.0\.0\.1/.test(url) ? false : { rejectUnauthorized: false },
+  });
+  // Vercel Fluid compute: release idle connections before the instance is suspended.
+  try {
+    const { attachDatabasePool } = require('@vercel/functions');
+    attachDatabasePool(pool);
+  } catch {}
+  return {
+    query: (sql, params = []) => pool.query(sql, params),
+    async tx(fn) {
+      const client = await pool.connect();
+      try {
+        await client.query('BEGIN');
+        const result = await fn({ query: (sql, params = []) => client.query(sql, params) });
+        await client.query('COMMIT');
+        return result;
+      } catch (e) {
+        await client.query('ROLLBACK');
+        throw e;
+      } finally {
+        client.release();
+      }
+    },
+    exec: (sql) => pool.query(sql),
+  };
+}
 
-db.exec(`
+function makePgliteDriver() {
+  const { PGlite } = require('@electric-sql/pglite');
+  const dir = process.env.PGLITE_DIR || path.join(__dirname, '..', 'data', 'pglite');
+  const pg = dir === 'memory' ? new PGlite() : new PGlite(dir);
+  const wrap = (q) => (sql, params = []) =>
+    q(sql, params).then((r) => ({ rows: r.rows, rowCount: r.affectedRows ?? r.rows.length }));
+  // PGlite runs one statement at a time; serialize transactions.
+  let chain = Promise.resolve();
+  return {
+    query: wrap(pg.query.bind(pg)),
+    tx(fn) {
+      const run = chain.then(() => pg.transaction((t) => fn({ query: wrap(t.query.bind(t)) })));
+      chain = run.catch(() => {});
+      return run;
+    },
+    exec: (sql) => pg.exec(sql),
+  };
+}
+
+const usePg = Boolean(process.env.DATABASE_URL || process.env.POSTGRES_URL);
+// On Vercel the filesystem is read-only, so a real database is required there.
+const missingDb = !usePg && Boolean(process.env.VERCEL);
+const noDriver = () => Promise.reject(new Error('DATABASE_URL is not set'));
+const driver = usePg ? makePgDriver() : missingDb ? { query: noDriver, tx: noDriver, exec: noDriver } : makePgliteDriver();
+
+const helpers = (q) => ({
+  query: (sql, ...p) => q(number(sql), p),
+  get: async (sql, ...p) => (await q(number(sql), p)).rows[0],
+  all: async (sql, ...p) => (await q(number(sql), p)).rows,
+  run: async (sql, ...p) => {
+    const r = await q(number(sql), p);
+    return { changes: r.rowCount, id: r.rows[0]?.id };
+  },
+});
+
+const SCHEMA = `
 CREATE TABLE IF NOT EXISTS users (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   name TEXT NOT NULL,
-  email TEXT NOT NULL UNIQUE COLLATE NOCASE,
+  email TEXT NOT NULL UNIQUE,
   phone TEXT,
   password_hash TEXT NOT NULL,
   role TEXT NOT NULL DEFAULT 'user',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS password_resets (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   token_hash TEXT NOT NULL UNIQUE,
-  expires_at INTEGER NOT NULL,
-  used INTEGER NOT NULL DEFAULT 0,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  expires_at BIGINT NOT NULL,
+  used BOOLEAN NOT NULL DEFAULT false,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS services (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
   category TEXT NOT NULL,
   title TEXT NOT NULL,
@@ -37,11 +107,11 @@ CREATE TABLE IF NOT EXISTS services (
   details TEXT NOT NULL,
   duration TEXT,
   fee_paise INTEGER NOT NULL,
-  active INTEGER NOT NULL DEFAULT 1,
+  active BOOLEAN NOT NULL DEFAULT true,
   sort INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS books (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   slug TEXT NOT NULL UNIQUE,
   title TEXT NOT NULL,
   publisher TEXT,
@@ -52,11 +122,11 @@ CREATE TABLE IF NOT EXISTS books (
   price_paise INTEGER NOT NULL,
   stock INTEGER NOT NULL DEFAULT 0,
   file_name TEXT,
-  active INTEGER NOT NULL DEFAULT 1,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  active BOOLEAN NOT NULL DEFAULT true,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS bookings (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
   service_id INTEGER NOT NULL REFERENCES services(id),
   date TEXT NOT NULL,
@@ -65,10 +135,11 @@ CREATE TABLE IF NOT EXISTS bookings (
   notes TEXT,
   amount_paise INTEGER NOT NULL,
   status TEXT NOT NULL DEFAULT 'pending_payment',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+CREATE INDEX IF NOT EXISTS idx_bookings_date ON bookings(date);
 CREATE TABLE IF NOT EXISTS orders (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
   book_id INTEGER NOT NULL REFERENCES books(id),
   qty INTEGER NOT NULL DEFAULT 1,
@@ -76,10 +147,10 @@ CREATE TABLE IF NOT EXISTS orders (
   ship_name TEXT, ship_phone TEXT, ship_address TEXT,
   ship_city TEXT, ship_state TEXT, ship_pincode TEXT,
   status TEXT NOT NULL DEFAULT 'pending_payment',
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 CREATE TABLE IF NOT EXISTS payments (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   user_id INTEGER NOT NULL REFERENCES users(id),
   kind TEXT NOT NULL,
   ref_id INTEGER NOT NULL,
@@ -89,33 +160,57 @@ CREATE TABLE IF NOT EXISTS payments (
   provider_order_id TEXT,
   provider_payment_id TEXT,
   status TEXT NOT NULL DEFAULT 'created',
-  created_at TEXT NOT NULL DEFAULT (datetime('now')),
-  paid_at TEXT
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  paid_at TIMESTAMPTZ
 );
 CREATE INDEX IF NOT EXISTS idx_payments_order ON payments(provider_order_id);
 CREATE TABLE IF NOT EXISTS messages (
-  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  id SERIAL PRIMARY KEY,
   name TEXT NOT NULL,
   email TEXT NOT NULL,
   phone TEXT,
   message TEXT NOT NULL,
-  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-`);
+CREATE TABLE IF NOT EXISTS sessions (
+  sid TEXT PRIMARY KEY,
+  sess JSONB NOT NULL,
+  expire TIMESTAMPTZ NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_sessions_expire ON sessions(expire);
+`;
 
-// Seed services and books on first run only (admin edits are kept).
-const seed = db.transaction(() => {
-  if (db.prepare('SELECT COUNT(*) c FROM services').get().c === 0) {
-    const ins = db.prepare(`INSERT INTO services (slug, category, title, summary, details, duration, fee_paise, sort)
-      VALUES (@slug, @category, @title, @summary, @details, @duration, @fee_paise, @sort)`);
-    for (const s of content.services) ins.run({ ...s, fee_paise: s.fee * 100 });
-  }
-  if (db.prepare('SELECT COUNT(*) c FROM books').get().c === 0) {
-    const ins = db.prepare(`INSERT INTO books (slug, title, publisher, year, language, format, description, price_paise, stock)
-      VALUES (@slug, @title, @publisher, @year, @language, @format, @description, @price_paise, @stock)`);
-    for (const b of content.books) ins.run({ year: null, ...b, price_paise: b.price * 100 });
-  }
-});
-seed();
+const db = {
+  ...helpers(driver.query),
+  // Run fn inside a transaction; fn receives { query, get, all, run }.
+  tx: (fn) => driver.tx((t) => fn(helpers(t.query))),
+};
+
+async function init() {
+  await driver.exec(SCHEMA);
+  await db.tx(async (t) => {
+    // Serialize first-run seeding across concurrent cold starts.
+    await t.query('SELECT pg_advisory_xact_lock(4242)');
+    if (!(await t.get('SELECT 1 FROM services LIMIT 1'))) {
+      for (const s of content.services) {
+        await t.run(`INSERT INTO services (slug, category, title, summary, details, duration, fee_paise, sort)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`, s.slug, s.category, s.title, s.summary, s.details, s.duration, s.fee * 100, s.sort);
+      }
+    }
+    if (!(await t.get('SELECT 1 FROM books LIMIT 1'))) {
+      for (const b of content.books) {
+        await t.run(`INSERT INTO books (slug, title, publisher, year, language, format, description, price_paise, stock)
+          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, b.slug, b.title, b.publisher, b.year || null, b.language, b.format, b.description, b.price * 100, b.stock);
+      }
+    }
+  });
+}
+
+db.ready = missingDb ? Promise.reject(new Error('DATABASE_URL is not set')) : init();
+db.ready.catch((e) => console.error('[db] init failed:', e.message));
+db.missingDb = missingDb;
+
+// Today's date in India, as YYYY-MM-DD.
+db.todayIST = () => new Date(Date.now() + 5.5 * 3600 * 1000).toISOString().slice(0, 10);
 
 module.exports = db;

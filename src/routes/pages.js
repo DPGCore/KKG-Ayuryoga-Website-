@@ -5,25 +5,25 @@ const { sendMail } = require('../lib/mailer');
 
 const router = express.Router();
 
-const activeServices = () => db.prepare('SELECT * FROM services WHERE active = 1 ORDER BY sort, id').all();
-const activeBooks = () => db.prepare('SELECT * FROM books WHERE active = 1 ORDER BY id').all();
+const activeServices = () => db.all('SELECT * FROM services WHERE active ORDER BY sort, id');
+const activeBooks = () => db.all('SELECT * FROM books WHERE active ORDER BY id');
 
-router.get('/', (req, res) => {
-  res.render('pages/home', { title: '', services: activeServices(), books: activeBooks().slice(0, 3) });
+router.get('/', async (req, res) => {
+  res.render('pages/home', { title: '', services: await activeServices(), books: (await activeBooks()).slice(0, 3) });
 });
 
 router.get('/about', (req, res) => res.render('pages/about', { title: 'About Dr. Anup Lata' }));
 
-router.get('/services', (req, res) => {
-  res.render('pages/services', { title: 'Services & fees', services: activeServices() });
+router.get('/services', async (req, res) => {
+  res.render('pages/services', { title: 'Services & fees', services: await activeServices() });
 });
 
-router.get('/dinacharya', (req, res) => {
-  const plans = activeServices().filter((s) => s.category === 'dinacharya');
+router.get('/dinacharya', async (req, res) => {
+  const plans = (await activeServices()).filter((s) => s.category === 'dinacharya');
   res.render('pages/dinacharya', { title: 'Dinacharya – daily routine', plans });
 });
 
-router.get('/books', (req, res) => res.render('pages/books', { title: 'Books', books: activeBooks() }));
+router.get('/books', async (req, res) => res.render('pages/books', { title: 'Books', books: await activeBooks() }));
 
 router.get('/contact', (req, res) => res.render('pages/contact', { title: 'Contact', form: {} }));
 
@@ -39,7 +39,7 @@ router.post('/contact', contactLimiter, async (req, res) => {
   if (!form.name || !/^\S+@\S+\.\S+$/.test(form.email) || form.message.length < 5) {
     return res.status(400).render('pages/contact', { title: 'Contact', form, error: 'Enter your name, a valid email and a message.' });
   }
-  db.prepare('INSERT INTO messages (name, email, phone, message) VALUES (?, ?, ?, ?)').run(form.name, form.email, form.phone, form.message);
+  await db.run('INSERT INTO messages (name, email, phone, message) VALUES (?, ?, ?, ?)', form.name, form.email, form.phone, form.message);
   if (process.env.ADMIN_EMAIL) {
     sendMail({
       to: process.env.ADMIN_EMAIL,

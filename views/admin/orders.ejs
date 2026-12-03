@@ -8,7 +8,7 @@
     <tbody>
     <% rows.forEach(o => { %>
       <tr>
-        <td><%= o.id %><br><span class="muted small"><%= o.created_at.slice(0,10) %></span></td>
+        <td><%= o.id %><br><span class="muted small"><%= fmtDate(o.created_at, false) %></span></td>
         <td><%= o.title %> × <%= o.qty %></td>
         <td><%= o.name %><br><span class="muted small"><%= o.email %></span></td>
         <td class="small"><% if (o.format === 'print') { %><%= o.ship_name %>, <%= o.ship_phone %><br><%= o.ship_address %>, <%= o.ship_city %>, <%= o.ship_state %> <%= o.ship_pincode %><% } else { %>E-book<% } %></td>

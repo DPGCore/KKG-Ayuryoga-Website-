@@ -2,13 +2,13 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const session = require('express-session');
-const SqliteStore = require('better-sqlite3-session-store')(session);
 const helmet = require('helmet');
 
 const db = require('./src/db');
 const { profile } = require('./src/content');
-const { rupees, statusLabel, categoryLabels } = require('./src/lib/format');
+const { rupees, statusLabel, categoryLabels, fmtDate } = require('./src/lib/format');
 const { csrf, loadUser, flash } = require('./src/middleware/security');
+const PgSessionStore = require('./src/lib/session-store');
 const bcrypt = require('bcryptjs');
 
 const app = express();
@@ -43,14 +43,29 @@ app.use(
 );
 
 // Razorpay webhook needs the raw body for signature checks: mount before body parsers.
+// Wait for the database schema before handling any request.
+app.use(async (req, res, next) => {
+  try {
+    await db.ready;
+  } catch (e) {
+    console.error('[db]', e.message);
+    return res.status(503).type('text/plain').send(db.missingDb
+      ? 'The website is not connected to its database yet. In Vercel, open the project > Storage > Create Database > Neon, connect it to this project, then redeploy.'
+      : 'The database is not reachable right now. Try again in a minute.');
+  }
+  await app.locals.adminReady;
+  next();
+});
+
 app.use('/webhooks', require('./src/routes/webhooks'));
 
 app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+// On Vercel, files in public/ are served by the CDN; this serves them locally.
 app.use(express.static(path.join(__dirname, 'public'), { maxAge: isProd ? '7d' : 0 }));
 
 app.use(
   session({
-    store: new SqliteStore({ client: db, expired: { clear: true, intervalMs: 15 * 60 * 1000 } }),
+    store: new PgSessionStore(),
     secret: process.env.SESSION_SECRET || 'dev-only-secret-change-me',
     name: 'kkg.sid',
     resave: false,
@@ -64,6 +79,7 @@ app.use((req, res, next) => {
   res.locals.profile = profile;
   res.locals.rupees = rupees;
   res.locals.statusLabel = statusLabel;
+  res.locals.fmtDate = fmtDate;
   res.locals.categoryLabels = categoryLabels;
   res.locals.path = req.path;
   res.locals.title = '';
@@ -87,19 +103,21 @@ app.use((err, req, res, _next) => {
   res.status(500).render('pages/error', { title: 'Something went wrong', message: 'The server hit an error. Try again in a moment; if it keeps happening, contact us by phone.' });
 });
 
-// Make the ADMIN_EMAIL account an admin (on signup or at startup if it exists).
-function ensureAdmin() {
-  const email = process.env.ADMIN_EMAIL;
+// Make the ADMIN_EMAIL account an admin (created at startup if ADMIN_PASSWORD is set).
+async function ensureAdmin() {
+  const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   if (!email) return;
-  const u = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-  if (u) db.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(u.id);
+  await db.ready;
+  const u = await db.get('SELECT id FROM users WHERE email = ?', email);
+  if (u) await db.run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
   else if (process.env.ADMIN_PASSWORD) {
-    db.prepare("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin')")
-      .run(profile.name, email, bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12));
+    await db.run("INSERT INTO users (name, email, password_hash, role) VALUES (?, ?, ?, 'admin') ON CONFLICT (email) DO NOTHING",
+      profile.name, email, bcrypt.hashSync(process.env.ADMIN_PASSWORD, 12));
     console.log(`Admin account created for ${email}`);
   }
 }
-ensureAdmin();
+const adminReady = ensureAdmin().catch((e) => console.error('[admin]', e.message));
+app.locals.adminReady = adminReady;
 
 const port = Number(process.env.PORT || 3000);
 if (require.main === module) {

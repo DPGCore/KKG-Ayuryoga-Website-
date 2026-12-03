@@ -7,7 +7,10 @@ const fs = require('fs');
 const crypto = require('crypto');
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'kkg-'));
-process.env.DATABASE_PATH = path.join(tmp, 'test.db');
+// Uses embedded PGlite; set TEST_DATABASE_URL to run against a real Postgres instead.
+process.env.PGLITE_DIR = 'memory';
+if (process.env.TEST_DATABASE_URL) process.env.DATABASE_URL = process.env.TEST_DATABASE_URL;
+else delete process.env.DATABASE_URL;
 process.env.ADMIN_EMAIL = 'admin@example.com';
 process.env.ADMIN_PASSWORD = 'adminpass123';
 process.env.NODE_ENV = 'test';
@@ -142,7 +145,7 @@ test('buying a print book, stock decreases, admin can ship', async () => {
   r = await c.req('/books/activity-book-swasthavritta');
   assert.match(r.body, /max="10"/);
   const db = require('../src/db');
-  assert.strictEqual(db.prepare("SELECT stock FROM books WHERE slug='activity-book-swasthavritta'").get().stock, 23);
+  assert.strictEqual((await db.get("SELECT stock FROM books WHERE slug='activity-book-swasthavritta'")).stock, 23);
 
   const admin = client();
   r = await admin.post('/login', { email: 'admin@example.com', password: 'adminpass123' });
