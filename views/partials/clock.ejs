@@ -16,7 +16,7 @@
   };
 %>
 <figure class="clock" data-clock data-periods='<%= JSON.stringify(periods) %>'>
-  <svg viewBox="0 0 320 320" role="img" aria-labelledby="clock-title">
+  <svg viewBox="-26 -8 372 336" role="img" aria-labelledby="clock-title">
     <title id="clock-title">Ayurvedic day clock showing the Vata, Pitta and Kapha periods</title>
     <% periods.forEach((p, i) => { %>
       <path class="seg seg-<%= p.dosha.toLowerCase() %>" data-seg="<%= i %>" d="<%= arc(p) %>"/>

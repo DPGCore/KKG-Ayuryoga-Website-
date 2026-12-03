@@ -11,13 +11,13 @@ class PgSessionStore extends session.Store {
   }
 
   get(sid, cb) {
-    db.ready
+    db.ensureReady()
       .then(() => db.get('SELECT sess FROM sessions WHERE sid = ? AND expire > now()', sid))
       .then((row) => cb(null, row ? row.sess : null), cb);
   }
 
   set(sid, sess, cb = () => {}) {
-    db.ready
+    db.ensureReady()
       .then(() => db.run(`INSERT INTO sessions (sid, sess, expire) VALUES (?, ?, ?)
         ON CONFLICT (sid) DO UPDATE SET sess = EXCLUDED.sess, expire = EXCLUDED.expire`,
         sid, JSON.stringify(sess), this.expiry(sess)))

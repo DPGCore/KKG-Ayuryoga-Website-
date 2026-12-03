@@ -1,0 +1,8 @@
+<figure class="portrait<%= locals.small ? ' portrait-sm' : '' %>">
+  <% if (photo) { %>
+    <img src="/img/dr-anup-lata.jpg" alt="<%= profile.name %>" width="480" height="600" loading="lazy">
+  <% } else { %>
+    <div class="monogram" aria-hidden="true"><span>AL</span></div>
+  <% } %>
+  <figcaption><strong><%= profile.name %></strong><br>BAMS, MPH, M.Sc. Yoga<br>Reg. No. <%= profile.regNo %></figcaption>
+</figure>

@@ -206,8 +206,18 @@ async function init() {
   });
 }
 
-db.ready = missingDb ? Promise.reject(new Error('DATABASE_URL is not set')) : init();
-db.ready.catch((e) => console.error('[db] init failed:', e.message));
+// Initialise once; if it fails (e.g. the database was still waking up), try again on the next request.
+let readyPromise = null;
+db.ensureReady = () => {
+  if (!readyPromise) {
+    readyPromise = (missingDb ? noDriver() : init()).catch((e) => {
+      readyPromise = null;
+      throw e;
+    });
+  }
+  return readyPromise;
+};
+db.ensureReady().catch((e) => console.error('[db] init failed:', e.message));
 db.missingDb = missingDb;
 
 // Today's date in India, as YYYY-MM-DD.

@@ -1,0 +1,16 @@
+<%- include('../partials/top') %>
+<section class="wrap narrow pay">
+  <h1><%= missingDb ? 'Almost live: connect the database' : 'We will be right back' %></h1>
+  <% if (missingDb) { %>
+    <p>The website is deployed but not yet connected to its database, where accounts, bookings and orders are saved.</p>
+    <ol class="setup-steps">
+      <li>In Vercel, open this project and go to <strong>Storage</strong>.</li>
+      <li>Choose <strong>Create Database</strong>, then <strong>Neon</strong>, and connect it to this project.</li>
+      <li>Under <strong>Settings → Environment Variables</strong>, add <code>SESSION_SECRET</code>, <code>ADMIN_EMAIL</code> and <code>ADMIN_PASSWORD</code>.</li>
+      <li>Open <strong>Deployments</strong> and choose <strong>Redeploy</strong>.</li>
+    </ol>
+  <% } else { %>
+    <p>The website can't reach its database at the moment. Reload this page in a minute. To book a session now, call <a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a>.</p>
+  <% } %>
+</section>
+<%- include('../partials/bottom') %>

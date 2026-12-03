@@ -14,10 +14,12 @@ const bcrypt = require('bcryptjs');
 const app = express();
 const isProd = process.env.NODE_ENV === 'production';
 
-if (isProd && !process.env.SESSION_SECRET) {
-  console.error('SESSION_SECRET must be set in production.');
-  process.exit(1);
-}
+// Never crash on missing settings: use a stable fallback secret and log a warning.
+// (Set SESSION_SECRET in production; the fallback is derived from the database URL.)
+const sessionSecret =
+  process.env.SESSION_SECRET ||
+  require('crypto').createHash('sha256').update(`kkg-session:${process.env.DATABASE_URL || process.env.POSTGRES_URL || 'local-dev'}`).digest('hex');
+if (isProd && !process.env.SESSION_SECRET) console.warn('[config] SESSION_SECRET is not set; using a fallback. Add it in your hosting settings.');
 
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
@@ -42,39 +44,9 @@ app.use(
   })
 );
 
-// Razorpay webhook needs the raw body for signature checks: mount before body parsers.
-// Wait for the database schema before handling any request.
-app.use(async (req, res, next) => {
-  try {
-    await db.ready;
-  } catch (e) {
-    console.error('[db]', e.message);
-    return res.status(503).type('text/plain').send(db.missingDb
-      ? 'The website is not connected to its database yet. In Vercel, open the project > Storage > Create Database > Neon, connect it to this project, then redeploy.'
-      : 'The database is not reachable right now. Try again in a minute.');
-  }
-  await app.locals.adminReady;
-  next();
-});
+const hasPhoto = require('fs').existsSync(path.join(__dirname, 'public', 'img', 'dr-anup-lata.jpg'));
 
-app.use('/webhooks', require('./src/routes/webhooks'));
-
-app.use(express.urlencoded({ extended: false, limit: '100kb' }));
-// On Vercel, files in public/ are served by the CDN; this serves them locally.
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: isProd ? '7d' : 0 }));
-
-app.use(
-  session({
-    store: new PgSessionStore(),
-    secret: process.env.SESSION_SECRET || 'dev-only-secret-change-me',
-    name: 'kkg.sid',
-    resave: false,
-    saveUninitialized: false,
-    cookie: { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: 1000 * 60 * 60 * 24 * 14 },
-  })
-);
-
-app.use(flash);
+// Template helpers, available to every page (including error pages).
 app.use((req, res, next) => {
   res.locals.profile = profile;
   res.locals.rupees = rupees;
@@ -83,8 +55,46 @@ app.use((req, res, next) => {
   res.locals.categoryLabels = categoryLabels;
   res.locals.path = req.path;
   res.locals.title = '';
+  res.locals.user = null;
+  res.locals.flash = null;
+  res.locals.csrf = '';
+  res.locals.photo = hasPhoto;
   next();
 });
+
+// On Vercel, files in public/ are served by the CDN; this serves them locally.
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: isProd ? '7d' : 0 }));
+
+// Wait for the database before handling a request; explain clearly if it is not set up.
+app.use(async (req, res, next) => {
+  try {
+    await db.ensureReady();
+  } catch (e) {
+    console.error('[db]', e.message);
+    return res.status(503).render('pages/setup', { title: 'Website setup', missingDb: db.missingDb });
+  }
+  await ensureAdmin();
+  next();
+});
+
+// Razorpay webhook needs the raw body for signature checks: mount before body parsers.
+
+app.use('/webhooks', require('./src/routes/webhooks'));
+
+app.use(express.urlencoded({ extended: false, limit: '100kb' }));
+
+app.use(
+  session({
+    store: new PgSessionStore(),
+    secret: sessionSecret,
+    name: 'kkg.sid',
+    resave: false,
+    saveUninitialized: false,
+    cookie: { httpOnly: true, sameSite: 'lax', secure: isProd, maxAge: 1000 * 60 * 60 * 24 * 14 },
+  })
+);
+
+app.use(flash);
 app.use(loadUser);
 app.use(csrf);
 
@@ -103,11 +113,21 @@ app.use((err, req, res, _next) => {
   res.status(500).render('pages/error', { title: 'Something went wrong', message: 'The server hit an error. Try again in a moment; if it keeps happening, contact us by phone.' });
 });
 
-// Make the ADMIN_EMAIL account an admin (created at startup if ADMIN_PASSWORD is set).
+// Make the ADMIN_EMAIL account an admin (created on first request if ADMIN_PASSWORD is set).
+let adminDone = false;
 async function ensureAdmin() {
+  if (adminDone) return;
+  adminDone = true;
+  try {
+    await setupAdmin();
+  } catch (e) {
+    adminDone = false;
+    console.error('[admin]', e.message);
+  }
+}
+async function setupAdmin() {
   const email = (process.env.ADMIN_EMAIL || '').trim().toLowerCase();
   if (!email) return;
-  await db.ready;
   const u = await db.get('SELECT id FROM users WHERE email = ?', email);
   if (u) await db.run("UPDATE users SET role = 'admin' WHERE id = ?", u.id);
   else if (process.env.ADMIN_PASSWORD) {
@@ -116,8 +136,6 @@ async function ensureAdmin() {
     console.log(`Admin account created for ${email}`);
   }
 }
-const adminReady = ensureAdmin().catch((e) => console.error('[admin]', e.message));
-app.locals.adminReady = adminReady;
 
 const port = Number(process.env.PORT || 3000);
 if (require.main === module) {
