@@ -745,3 +745,57 @@ p { margin: 0 0 1em; }
 .bk-ask p { margin: 0; color: var(--muted); }
 .bk-more { padding-top: 0; }
 @media (max-width: 600px) { .bk-cover { grid-row: span 3; } .bk-item { row-gap: .3rem; } .bk-desc { margin-top: .8rem; } }
+
+/* Admin: clients */
+.ad-head { background: var(--leaf); color: var(--sage-2); padding: clamp(2rem, 5vw, 3.2rem) 0; }
+.ad-head-row { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem 2rem; }
+.ad-head h1 { color: var(--white); margin: 0 0 .3rem; }
+.ad-sub { margin: 0; color: var(--sage-3); max-width: 60ch; }
+.ad-head-btns { display: flex; flex-wrap: wrap; gap: .6rem; }
+.ad-body { padding: clamp(1.8rem, 4vw, 2.6rem) 0 4rem; }
+.ad-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin: 0 0 2rem; }
+.ad-stats div { background: var(--white); border: 1px solid var(--sage-2); border-radius: var(--r-md); padding: 1rem 1.2rem; display: flex; flex-direction: column-reverse; }
+.ad-stats div:first-child { border-top: 4px solid var(--turmeric); }
+.ad-stats dt { color: var(--muted); font-size: .92rem; }
+.ad-stats dd { margin: 0; font-family: var(--display); font-size: 2.1rem; line-height: 1.1; color: var(--leaf); }
+@media (max-width: 760px) { .ad-stats { grid-template-columns: 1fr 1fr; } }
+.ad-tools { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .75rem 1.5rem; margin-bottom: .6rem; }
+.ad-search { flex: 1 1 280px; max-width: 460px; }
+.ad-search input, .ad-sort select { font: inherit; font-size: .98rem; padding: .6rem .85rem; border: 1px solid var(--sage-3); border-radius: var(--r-sm); background: var(--white); color: var(--ink); width: 100%; }
+.ad-sort { display: flex; align-items: center; gap: .6rem; color: var(--muted); font-size: .95rem; white-space: nowrap; }
+.ad-sort select { width: auto; }
+.ad-count { margin: 0 0 .6rem; color: var(--muted); font-size: .92rem; min-height: 1.2em; }
+.ad-table-wrap { background: var(--white); border: 1px solid var(--sage-2); border-radius: var(--r-md); overflow: hidden; }
+.ad-table { width: 100%; border-collapse: collapse; }
+.ad-table th { text-align: left; font-size: .88rem; font-weight: 500; color: var(--muted); background: var(--sage); padding: .7rem 1rem; border-bottom: 1px solid var(--sage-2); }
+.ad-table td { padding: .85rem 1rem; border-bottom: 1px solid var(--sage-2); vertical-align: middle; }
+.ad-table tbody tr:last-child td { border-bottom: 0; }
+.ad-table tbody tr:hover { background: #f7f8f3; }
+.ad-client { display: flex; align-items: center; gap: .85rem; }
+.ad-avatar { flex: none; width: 2.6rem; height: 2.6rem; border-radius: 50%; display: grid; place-items: center; background: var(--sage-2); color: var(--leaf); font-weight: 700; font-size: .95rem; }
+.ad-avatar.is-owner { background: var(--leaf); color: var(--turmeric-soft); }
+.ad-name { margin: 0; font-weight: 600; color: var(--ink); }
+.ad-email { margin: 0; font-size: .9rem; word-break: break-word; }
+.ad-email a { color: var(--muted); text-decoration: none; }
+.ad-email a:hover { text-decoration: underline; }
+.ad-phone { color: var(--ink); white-space: nowrap; }
+.ad-date { margin: 0; white-space: nowrap; }
+.ad-ago { margin: 0; font-size: .85rem; color: var(--muted); }
+.ad-actions { text-align: right; white-space: nowrap; }
+.ad-actions .icon-btn + .icon-btn { margin-left: .35rem; }
+.icon-wa { color: #1f7a4a; }
+.ad-empty { margin-top: .5rem; }
+@media (max-width: 700px) {
+  .ad-table thead { display: none; }
+  .ad-table, .ad-table tbody, .ad-table tr, .ad-table td { display: block; }
+  .ad-table tr { padding: .9rem 1rem; border-bottom: 1px solid var(--sage-2); display: grid; grid-template-columns: 1fr auto; gap: .5rem 1rem; }
+  .ad-table tbody tr:last-child { border-bottom: 0; }
+  .ad-table td { padding: 0; border: 0; }
+  .ad-table td:first-child { grid-column: 1 / -1; }
+  .ad-table td[data-label="Mobile"], .ad-table td[data-label="Joined"] { font-size: .92rem; padding-left: 3.45rem; }
+  .ad-table td[data-label="Joined"] { grid-column: 1; }
+  .ad-table td[data-label="Joined"] p { display: inline; }
+  .ad-table td[data-label="Joined"] .ad-ago::before { content: ', '; }
+  .ad-actions { grid-column: 2; grid-row: 2 / span 2; align-self: center; }
+  .ad-sort { width: 100%; }
+}

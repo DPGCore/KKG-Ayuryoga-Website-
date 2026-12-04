@@ -1,61 +1,52 @@
 <%- include('../partials/top') %>
-<section class="desk" data-auth="admin">
-  <div class="wrap">
+<section class="ad" data-auth="admin">
+  <div class="ad-head">
+    <div class="wrap ad-head-row">
+      <div>
+        <h1>Clients</h1>
+        <p class="ad-sub" data-today>Everyone who has created an account on the website.</p>
+      </div>
+      <div class="ad-head-btns" data-ready hidden>
+        <button class="btn btn-outline-light btn-small" type="button" data-export>Download list (CSV)</button>
+        <button class="btn btn-light btn-small" type="button" data-refresh>Refresh</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap ad-body">
     <p class="notice" role="status" data-msg hidden></p>
-    <div data-loading class="desk-loading"><p class="muted">Opening the clinic desk…</p></div>
+    <div data-loading class="desk-loading"><p class="muted">Loading clients…</p></div>
 
     <div data-ready hidden>
-      <header class="desk-head">
-        <div>
-          <h1>Clinic desk</h1>
-          <p class="desk-sub" data-today></p>
-          <p class="desk-total" data-month-total></p>
+      <dl class="ad-stats">
+        <div><dt>Total clients</dt><dd data-stat="total">0</dd></div>
+        <div><dt>Joined in the last 7 days</dt><dd data-stat="week">0</dd></div>
+        <div><dt>Joined this month</dt><dd data-stat="month">0</dd></div>
+        <div><dt>With a mobile number</dt><dd data-stat="phone">0</dd></div>
+      </dl>
+
+      <div class="ad-tools">
+        <div class="ad-search">
+          <label class="sr-only" for="cli-q">Search clients</label>
+          <input id="cli-q" type="search" placeholder="Search by name, email or mobile" data-cli-search>
         </div>
-        <button class="btn btn-ghost btn-small" type="button" data-refresh>Refresh</button>
-      </header>
-
-      <section class="agenda" aria-labelledby="agenda-h">
-        <h2 id="agenda-h">Coming up</h2>
-        <ol class="agenda-list" data-agenda></ol>
-        <p class="agenda-empty" data-agenda-empty hidden>No upcoming sessions. New bookings appear here by date and time.</p>
-      </section>
-
-      <div class="desk-tabs" role="tablist" aria-label="Admin sections">
-        <button class="desk-tab" type="button" role="tab" id="dt-req" aria-controls="dp-req" aria-selected="true" data-desk-tab>Requests <span data-count-req></span></button>
-        <button class="desk-tab" type="button" role="tab" id="dt-cli" aria-controls="dp-cli" aria-selected="false" data-desk-tab>Clients <span data-count-cli></span></button>
+        <label class="ad-sort">Sort by
+          <select data-cli-sort>
+            <option value="new">Newest first</option>
+            <option value="old">Oldest first</option>
+            <option value="name">Name, A to Z</option>
+          </select>
+        </label>
       </div>
+      <p class="ad-count" data-cli-count aria-live="polite"></p>
 
-      <section id="dp-req" role="tabpanel" aria-labelledby="dt-req" class="desk-panel">
-        <div class="desk-tools">
-          <div class="chips" role="group" aria-label="Filter by status" data-status-chips></div>
-          <div class="desk-search">
-            <label class="sr-only" for="req-kind">Type</label>
-            <select id="req-kind" data-kind-filter>
-              <option value="">Bookings and book orders</option>
-              <option value="booking">Bookings only</option>
-              <option value="order">Book orders only</option>
-            </select>
-            <label class="sr-only" for="req-q">Search requests</label>
-            <input id="req-q" type="search" placeholder="Search name, mobile, service…" data-req-search>
-          </div>
-        </div>
-        <ul class="req-list" data-requests></ul>
-        <p class="desk-empty" data-req-empty hidden></p>
-      </section>
-
-      <section id="dp-cli" role="tabpanel" aria-labelledby="dt-cli" class="desk-panel" hidden>
-        <div class="desk-tools">
-          <p class="desk-hint">Everyone who has created an account, newest first.</p>
-          <div class="desk-search">
-            <label class="sr-only" for="cli-q">Search clients</label>
-            <input id="cli-q" type="search" placeholder="Search name, email, mobile…" data-cli-search>
-          </div>
-        </div>
-        <div class="table-wrap"><table class="table cli-table">
-          <thead><tr><th scope="col">Client</th><th scope="col">Mobile</th><th scope="col">Requests</th><th scope="col">Paid</th><th scope="col">Joined</th><th scope="col"><span class="sr-only">Contact</span></th></tr></thead>
+      <div class="ad-table-wrap">
+        <table class="ad-table">
+          <thead><tr><th scope="col">Client</th><th scope="col">Mobile</th><th scope="col">Joined</th><th scope="col"><span class="sr-only">Contact</span></th></tr></thead>
           <tbody data-clients></tbody>
-        </table></div>
-      </section>
+        </table>
+      </div>
+      <p class="desk-empty ad-empty" data-cli-empty hidden></p>
     </div>
   </div>
 </section>

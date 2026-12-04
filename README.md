@@ -33,8 +33,8 @@ all pages, services with fees, books, the dinacharya clock. Bookings, book order
 - Deploy: `.github/workflows/pages.yml` rebuilds and publishes on every push. One-time setup: **Settings → Pages → Source: GitHub Actions**.
   (Alternatively choose **Deploy from a branch → main → /docs**; the committed `docs/` folder is served as is.)
 - **Accounts on GitHub Pages (Supabase):** sign-up, log in, forgot / reset password, "My account" (bookings, orders,
-  details, password) and an admin list of all requests at `/admin/`. Bookings and orders made while logged in are saved there
-  as well as sent on WhatsApp. Setup, once:
+  details, password) and, for owners, a list of all clients at `/admin/` (search, sort, CSV download). Bookings made while
+  logged in are saved to the client's account as well as sent on WhatsApp. Setup, once:
   1. Create a free project at supabase.com (region Mumbai). In **SQL Editor** run `supabase/setup.sql`.
   2. **Authentication → URL Configuration**: Site URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/`,
      and add the redirect URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/**`. Under Sign In / Providers → Email, switch off "Confirm email" (no email verification; new accounts log in straight away).
