@@ -1,20 +1,50 @@
 <%- include('../partials/top') %>
+<% const cats = ['consultation', 'teaching', 'dinacharya'].filter(c => services.some(s => s.category === c)); %>
 
-<section class="page-head">
-  <div class="wrap">
-    <h1>Services and fees</h1>
-    <p class="lead">Book online and pay securely by UPI, card or netbanking. Every session is available online by video call or in person in Panipat.</p>
+<section class="sv-head">
+  <div class="wrap sv-head-grid">
+    <div>
+      <h1>Services and fees</h1>
+      <p class="sv-lead"><%= locals.staticSite
+        ? 'Choose a service, pick a date and time, and send the request on WhatsApp. Dr. Anup Lata confirms your slot and shares UPI payment details.'
+        : 'Book online and pay securely by UPI, card or netbanking.' %></p>
+    </div>
+    <nav class="sv-jump" aria-label="Service categories">
+      <% cats.forEach(c => { const n = services.filter(s => s.category === c).length; %>
+        <a href="#<%= c %>"><span><%= categoryLabels[c] %></span><small><%= n %> <%= n === 1 ? 'service' : 'services' %></small></a>
+      <% }) %>
+    </nav>
   </div>
 </section>
 
-<section class="wrap">
-  <% ['consultation', 'teaching', 'dinacharya'].forEach(cat => { const list = services.filter(s => s.category === cat); if (!list.length) return; %>
-    <div class="svc-group" id="<%= cat %>">
-      <h2><%= categoryLabels[cat] %></h2>
-      <%- include('../partials/service-list', { list }) %>
+<section class="wrap sv-body">
+  <% cats.forEach(cat => { const list = services.filter(s => s.category === cat); %>
+    <div class="svc-group svc-split" id="<%= cat %>">
+      <div class="svc-intro">
+        <h2><%= categoryLabels[cat] %></h2>
+        <p><%= categoryIntros[cat] %></p>
+      </div>
+      <%- include('../partials/service-list', { list, showWhere: true }) %>
     </div>
   <% }) %>
-  <p class="muted small">Fees include all taxes. For classes, the fee covers one month. See the <a href="/refund-policy">cancellation and refund policy</a>.</p>
+
+  <div class="sv-notes">
+    <div>
+      <h2>Good to know</h2>
+      <ul class="ab-list">
+        <li>Fees include all taxes.</li>
+        <li>For classes, the fee covers one month. The number of classes is shown under each fee.</li>
+        <li>Ayurveda consultations are held by WhatsApp chat or voice call. Other sessions can be online or in person in Panipat.</li>
+        <li>Need to change or cancel? Read the <a href="/refund-policy">cancellation and refund policy</a>.</li>
+      </ul>
+    </div>
+    <div class="sv-ask">
+      <h2>Not sure where to start?</h2>
+      <p>Tell us your health concern or goal and we will suggest the right service.</p>
+      <a class="btn" href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>?text=<%= encodeURIComponent('Namaste, I would like to know which service suits me.') %>" target="_blank" rel="noopener">Ask on WhatsApp</a>
+      <p class="hint">Or call <a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a></p>
+    </div>
+  </div>
 </section>
 
 <%- include('../partials/bottom') %>

@@ -6,7 +6,7 @@ const helmet = require('helmet');
 
 const db = require('./src/db');
 const { profile } = require('./src/content');
-const { rupees, statusLabel, categoryLabels, fmtDate } = require('./src/lib/format');
+const { rupees, statusLabel, categoryLabels, categoryIntros, fmtDate } = require('./src/lib/format');
 const { csrf, loadUser, flash } = require('./src/middleware/security');
 const PgSessionStore = require('./src/lib/session-store');
 const bcrypt = require('bcryptjs');
@@ -53,6 +53,7 @@ app.use((req, res, next) => {
   res.locals.statusLabel = statusLabel;
   res.locals.fmtDate = fmtDate;
   res.locals.categoryLabels = categoryLabels;
+  res.locals.categoryIntros = categoryIntros;
   res.locals.path = req.path;
   res.locals.title = '';
   res.locals.user = null;

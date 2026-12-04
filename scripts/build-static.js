@@ -7,7 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const ejs = require('ejs');
 const { profile, services: rawServices, books: rawBooks } = require('../src/content');
-const { rupees, statusLabel, categoryLabels, fmtDate } = require('../src/lib/format');
+const { rupees, statusLabel, categoryLabels, categoryIntros, fmtDate } = require('../src/lib/format');
 
 const root = path.join(__dirname, '..');
 const out = path.join(root, 'docs');
@@ -84,7 +84,7 @@ for (const [route, view, title, data] of pages) {
   const html = ejs.render(
     fs.readFileSync(path.join(root, 'views', 'pages', `${view}.ejs`), 'utf8'),
     {
-      profile, rupees, statusLabel, categoryLabels, fmtDate, photo,
+      profile, rupees, statusLabel, categoryLabels, categoryIntros, fmtDate, photo,
       path: route, title, user: null, flash: null, csrf: '',
       staticSite: true, backendUrl, supabase, smsOtp, booksOnSale, ...data,
     },
@@ -99,7 +99,7 @@ for (const [route, view, title, data] of pages) {
 const base = process.env.PAGES_BASE || '/KKG-Ayuryoga-Website-/';
 const notFound = ejs.render(
   fs.readFileSync(path.join(root, 'views', 'pages', 'error.ejs'), 'utf8'),
-  { profile, rupees, statusLabel, categoryLabels, fmtDate, photo, path: '/404', title: 'Page not found',
+  { profile, rupees, statusLabel, categoryLabels, categoryIntros, fmtDate, photo, path: '/404', title: 'Page not found',
     user: null, flash: null, csrf: '', staticSite: true, backendUrl, supabase, status: 404, message: 'This page does not exist.' },
   { filename: path.join(root, 'views', 'pages', 'error.ejs') },
 );

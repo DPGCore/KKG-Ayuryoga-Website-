@@ -31,17 +31,12 @@
       <h2>Services and fees</h2>
       <a class="text-link" href="/services">All services</a>
     </div>
-    <% const groups = ['consultation', 'teaching', 'dinacharya'];
-       const intros = {
-         consultation: 'One-to-one sessions for a health concern. Ayurveda consultations are held by WhatsApp chat or voice call.',
-         teaching: 'Monthly classes in Ayurveda and yoga, for adults, mothers-to-be, children and BAMS students.',
-         dinacharya: 'A written daily routine built around your body type, work hours and the season.',
-       }; %>
+    <% const groups = ['consultation', 'teaching', 'dinacharya']; %>
     <% groups.forEach(cat => { const list = services.filter(s => s.category === cat); if (!list.length) return; %>
       <div class="svc-group svc-split">
         <div class="svc-intro">
           <h2><%= categoryLabels[cat] %></h2>
-          <p><%= intros[cat] %></p>
+          <p><%= categoryIntros[cat] %></p>
         </div>
         <%- include('../partials/service-list', { list }) %>
       </div>

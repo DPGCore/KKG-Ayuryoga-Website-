@@ -20,6 +20,13 @@ const categoryLabels = {
   dinacharya: 'Dinacharya schedules',
 };
 
+// One line under each category heading (home and services pages).
+const categoryIntros = {
+  consultation: 'One-to-one sessions for a health concern. Ayurveda consultations are held by WhatsApp chat or voice call.',
+  teaching: 'Monthly classes in Ayurveda and yoga, for adults, mothers-to-be, children and BAMS students.',
+  dinacharya: 'A written daily routine built around your body type, work hours and the season.',
+};
+
 // Date/time in India, e.g. "3 Dec 2026, 8:45 pm" (or just the date).
 const fmtDate = (d, withTime = true) => {
   if (!d) return '';
@@ -28,4 +35,4 @@ const fmtDate = (d, withTime = true) => {
   return new Date(d).toLocaleString('en-IN', opts);
 };
 
-module.exports = { rupees, statusLabel, categoryLabels, fmtDate };
+module.exports = { rupees, statusLabel, categoryLabels, categoryIntros, fmtDate };
