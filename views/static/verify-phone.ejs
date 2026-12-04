@@ -1,0 +1,21 @@
+<%- include('../partials/top') %>
+<section class="wrap auth" data-auth="verify-phone">
+  <h1>Verify your mobile</h1>
+  <p class="muted">We send a 6-digit code by SMS to confirm the number is yours.</p>
+  <form class="form card-form" data-step="send">
+    <p class="notice" role="status" data-msg hidden></p>
+    <label for="v-phone">Mobile number</label>
+    <input id="v-phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required>
+    <button class="btn btn-block" type="submit">Send code</button>
+  </form>
+  <form class="form card-form" data-step="code" hidden>
+    <p class="notice" role="status" data-msg hidden></p>
+    <p>Code sent to <strong data-sent-to></strong>. <button class="link-btn" type="button" data-change>Change number</button></p>
+    <label for="v-code">6-digit code</label>
+    <input id="v-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+    <button class="btn btn-block" type="submit">Verify</button>
+    <p class="hint"><button class="link-btn" type="button" data-resend disabled>Resend code</button> <span data-timer></span></p>
+  </form>
+  <p class="auth-alt"><a href="/account" data-skip>Skip for now</a></p>
+</section>
+<%- include('../partials/bottom') %>

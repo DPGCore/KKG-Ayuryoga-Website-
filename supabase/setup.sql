@@ -83,3 +83,21 @@ end $$;
 drop trigger if exists on_auth_user_autoconfirm on auth.users;
 create trigger on_auth_user_autoconfirm before insert on auth.users
   for each row execute function public.auto_confirm_email();
+
+-- Mobile OTP verification (SMS via Twilio, set up in Authentication → Sign In / Providers → Phone).
+alter table public.profiles add column if not exists phone_verified boolean not null default false;
+create or replace function public.sync_verified_phone() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  if new.phone_confirmed_at is not null and coalesce(new.phone, '') <> ''
+     and (old.phone_confirmed_at is distinct from new.phone_confirmed_at or old.phone is distinct from new.phone) then
+    update public.profiles set phone = '+' || ltrim(new.phone, '+'), phone_verified = true where id = new.id;
+  end if;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_phone_verified on auth.users;
+create trigger on_auth_user_phone_verified after update of phone, phone_confirmed_at on auth.users
+  for each row execute function public.sync_verified_phone();
+-- The mobile number changes only through OTP verification.
+revoke update on public.profiles from authenticated;
+grant update (name) on public.profiles to authenticated;

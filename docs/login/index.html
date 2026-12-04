@@ -47,7 +47,11 @@
 
 <section class="wrap auth">
   <h1>Log in</h1>
-  <form class="form card-form" data-auth="login">
+  <div class="tabs" role="tablist" aria-label="Log in with">
+    <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="tab-email" id="t-email" data-tab="email">Email & password</button>
+    <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-otp" id="t-otp" data-tab="otp">Mobile OTP</button>
+  </div>
+  <form class="form card-form" data-auth="login" id="tab-email" role="tabpanel" aria-labelledby="t-email">
     <p class="notice" role="status" data-msg hidden></p>
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="email" required autofocus>
@@ -55,6 +59,23 @@
     <input id="password" name="password" type="password" autocomplete="current-password" required>
     <button class="btn btn-block" type="submit">Log in</button>
   </form>
+  <div id="tab-otp" role="tabpanel" aria-labelledby="t-otp" data-auth="login-otp" hidden>
+    <form class="form card-form" data-step="send">
+      <p class="notice" role="status" data-msg hidden></p>
+      <label for="o-phone">Mobile number</label>
+      <input id="o-phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required>
+      <button class="btn btn-block" type="submit">Send code</button>
+      <p class="hint">Works for mobiles verified on an account.</p>
+    </form>
+    <form class="form card-form" data-step="code" hidden>
+      <p class="notice" role="status" data-msg hidden></p>
+      <p>Code sent to <strong data-sent-to></strong>. <button class="link-btn" type="button" data-change>Change number</button></p>
+      <label for="o-code">6-digit code</label>
+      <input id="o-code" name="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required>
+      <button class="btn btn-block" type="submit">Log in</button>
+      <p class="hint"><button class="link-btn" type="button" data-resend disabled>Resend code</button> <span data-timer></span></p>
+    </form>
+  </div>
   <p class="auth-alt">No account yet? <a href="../signup/">Create one</a></p>
 </section>
 </main>
@@ -85,7 +106,7 @@
 </a>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
-<script src="../js/auth.js?v=1" defer></script>
+<script src="../js/auth.js?v=2" defer></script>
 
 <script src="../js/main.js?v=2" defer></script>
 </body>

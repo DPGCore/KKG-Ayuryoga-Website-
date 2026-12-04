@@ -382,3 +382,11 @@ p { margin: 0 0 1em; }
 @media print { .wa-btn { display: none; } }
 
 [hidden] { display: none !important; }
+.tabs { display: flex; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--sage-2); }
+.tab { font: inherit; font-weight: 500; background: none; border: 0; border-bottom: 3px solid transparent; padding: .6rem 1rem; color: var(--ink); cursor: pointer; }
+.tab[aria-selected="true"] { border-bottom-color: var(--leaf); color: var(--leaf); }
+.tab:focus-visible, .link-btn:focus-visible { outline: 2px solid var(--leaf); outline-offset: 2px; }
+.link-btn { font: inherit; background: none; border: 0; padding: 0; color: var(--leaf-2); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.link-btn:disabled { color: inherit; opacity: .55; text-decoration: none; cursor: default; }
+.field-static { margin: 0 0 1.25rem; display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.field-static .label { font-weight: 500; flex-basis: 100%; }

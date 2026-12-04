@@ -35,10 +35,61 @@
     if (/email not confirmed/i.test(m)) return 'Your account is created but not yet active. Please try logging in again in a minute, or contact us on WhatsApp.';
     if (/already registered|already been registered/i.test(m)) return 'An account with this email already exists. Log in instead, or reset your password.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
+    if (/phone provider|unsupported phone|sms provider/i.test(m)) return 'SMS verification is not switched on yet. Please log in with email, or contact us on WhatsApp.';
+    if (/token has expired|invalid.*(otp|token)|otp.*(expired|invalid)/i.test(m)) return 'The code is wrong or has expired. Check the SMS, or ask for a new code.';
+    if (/signups not allowed|user not found/i.test(m)) return 'This mobile is not verified on any account. Log in with email, then verify your mobile in My account.';
+    if (/phone.*(exists|already|registered)/i.test(m)) return 'This mobile number is already used by another account.';
+    if (/only request this after (\d+)/i.test(m)) return 'Please wait ' + m.match(/after (\d+)/i)[1] + ' seconds before asking for another code.';
     if (/failed to fetch|network/i.test(m)) return 'No connection to the server. Check your internet and try again.';
     return m;
   }
   function validPhone(v) { return /^(\+?91[\s-]?|0)?[6-9]\d{9}$/.test(String(v).replace(/[\s-]/g, '')); }
+  // Indian mobile in E.164 form (+91XXXXXXXXXX), as Supabase and Twilio expect.
+  function e164(v) { var d = String(v).replace(/\D/g, ''); return '+91' + d.slice(-10); }
+  function pretty(p) { var d = String(p || '').replace(/\D/g, '').slice(-10); return d.length === 10 ? '+91 ' + d.slice(0, 5) + ' ' + d.slice(5) : (p || ''); }
+
+  // Two-step "send code / enter code" widget shared by mobile verification and OTP login.
+  function otpFlow(root, o) {
+    var send = $('[data-step="send"]', root), code = $('[data-step="code"]', root);
+    var resend = $('[data-resend]', code), timer = $('[data-timer]', code), phone = '', left = 0, tick;
+    function countdown() {
+      left = 60; resend.disabled = true; clearInterval(tick);
+      timer.textContent = '(in 60 s)';
+      tick = setInterval(function () {
+        left--; timer.textContent = left > 0 ? '(in ' + left + ' s)' : '';
+        if (left <= 0) { clearInterval(tick); resend.disabled = false; }
+      }, 1000);
+    }
+    function sendCode(form) {
+      busy(form, true); say(send, ''); say(code, '');
+      return o.send(phone).then(function (r) {
+        if (r && r.error) throw r.error;
+        $('[data-sent-to]', code).textContent = pretty(phone);
+        send.hidden = true; code.hidden = false; code.elements.code.value = ''; code.elements.code.focus();
+        countdown();
+        return true;
+      }).catch(function (err) { say(code.hidden ? send : code, friendly(err), 'error'); return false; })
+        .then(function (ok) { busy(form, false); return ok; });
+    }
+    send.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!validPhone(send.elements.phone.value)) return say(send, 'Enter a valid 10-digit Indian mobile number.', 'error');
+      phone = e164(send.elements.phone.value);
+      sendCode(send);
+    });
+    resend.addEventListener('click', function () {
+      sendCode(code).then(function (ok) { if (ok) say(code, 'A new code is on its way.', 'success'); });
+    });
+    $('[data-change]', code).addEventListener('click', function () { clearInterval(tick); code.hidden = true; send.hidden = false; say(send, ''); send.elements.phone.focus(); });
+    code.addEventListener('submit', function (e) {
+      e.preventDefault(); busy(code, true); say(code, '');
+      o.verify(phone, code.elements.code.value.trim()).then(function (r) {
+        if (r && r.error) throw r.error;
+        return o.done();
+      }).catch(function (err) { say(code, friendly(err), 'error'); busy(code, false); });
+    });
+    return { setPhone: function (v) { send.elements.phone.value = v ? pretty(v).replace('+91 ', '') : ''; } };
+  }
   function cell(tr, text) { var td = document.createElement('td'); td.textContent = text == null ? '' : text; tr.appendChild(td); return td; }
   function statusCell(tr, s) {
     var td = cell(tr, ''); var span = document.createElement('span');
@@ -49,8 +100,8 @@
   var profileCache = null;
   function loadProfile(user) {
     if (!profileCache) {
-      profileCache = sb.from('profiles').select('name, email, phone, is_admin').eq('id', user.id).maybeSingle()
-        .then(function (r) { return r.data || { name: (user.user_metadata || {}).name || '', email: user.email, phone: (user.user_metadata || {}).phone || '', is_admin: false }; });
+      profileCache = sb.from('profiles').select('name, email, phone, phone_verified, is_admin').eq('id', user.id).maybeSingle()
+        .then(function (r) { return r.data || { name: (user.user_metadata || {}).name || '', email: user.email, phone: (user.user_metadata || {}).phone || '', phone_verified: false, is_admin: false }; });
     }
     return profileCache;
   }
@@ -87,17 +138,17 @@
     busy(signup, true);
     sb.auth.signUp({
       email: f.email.value.trim(), password: f.password.value,
-      options: { data: { name: f.name.value.trim(), phone: f.phone.value.trim() }, emailRedirectTo: page('account') },
+      options: { data: { name: f.name.value.trim(), phone: e164(f.phone.value) }, emailRedirectTo: page('account') },
     }).then(function (r) {
       if (r.error) throw r.error;
-      if (r.data.session) { location.href = page('account'); return; }
+      if (r.data.session) { location.href = page('verify-phone') + '?new=1'; return; }
       if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {
         throw new Error('already registered');
       }
       // No email verification: log the new account straight in.
       return sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (x) {
         if (x.error) throw x.error;
-        location.href = page('account');
+        location.href = page('verify-phone') + '?new=1';
       });
     }).catch(function (err) { say(signup, friendly(err), 'error'); }).then(function () { busy(signup, false); });
   });
@@ -110,10 +161,51 @@
       .then(function (r) {
         if (r.error) throw r.error;
         var next = new URLSearchParams(location.search).get('next');
-        location.href = page(/^(account|admin)$/.test(next || '') ? next : 'account');
+        location.href = page(/^(account|admin|verify-phone)$/.test(next || '') ? next : 'account');
       })
       .catch(function (err) { say(login, friendly(err), 'error'); busy(login, false); });
   });
+
+  // ---------- Log in with mobile OTP ----------
+  $$('[data-tab]').forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      $$('[data-tab]').forEach(function (t) {
+        var on = t === tab; t.setAttribute('aria-selected', String(on));
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+    });
+  });
+  var loginOtp = $('[data-auth="login-otp"]');
+  if (loginOtp) otpFlow(loginOtp, {
+    send: function (phone) { return sb.auth.signInWithOtp({ phone: phone, options: { shouldCreateUser: false } }); },
+    verify: function (phone, token) { return sb.auth.verifyOtp({ phone: phone, token: token, type: 'sms' }); },
+    done: function () {
+      var next = new URLSearchParams(location.search).get('next');
+      location.href = page(/^(account|admin|verify-phone)$/.test(next || '') ? next : 'account');
+    },
+  });
+
+  // ---------- Verify mobile (after sign-up, or from My account) ----------
+  var verify = $('[data-auth="verify-phone"]');
+  if (verify) {
+    var vflow = otpFlow(verify, {
+      send: function (phone) { return sb.auth.updateUser({ phone: phone }); },
+      verify: function (phone, token) { return sb.auth.verifyOtp({ phone: phone, token: token, type: 'phone_change' }); },
+      done: function () {
+        profileCache = null;
+        say($('[data-step="code"]', verify), 'Mobile verified. Taking you to your account…', 'success');
+        setTimeout(function () { location.href = page('account'); }, 1000);
+      },
+    });
+    requireUser('verify-phone', verify, function (user) {
+      return loadProfile(user).then(function (p) {
+        vflow.setPhone(p.phone);
+        var first = $('[data-step="send"]', verify);
+        if (p.phone_verified) say(first, 'Your mobile ' + pretty(p.phone) + ' is already verified. To change it, enter the new number.', 'success');
+        else if (new URLSearchParams(location.search).get('new')) say(first, 'Account created. One last step: verify your mobile number.', 'success');
+      });
+    });
+  }
 
   // ---------- Forgot password ----------
   var forgot = $('[data-auth="forgot"]');
@@ -163,10 +255,14 @@
       var p = res[0], rows = (res[1].data || []);
       if (res[1].error) throw res[1].error;
       $('[data-first-name]', account).textContent = (p.name || 'friend').split(' ')[0];
-      $('[data-contact]', account).textContent = [user.email, p.phone].filter(Boolean).join(', ');
+      $('[data-contact]', account).textContent = user.email;
       $('[data-auth-admin]', account).hidden = !p.is_admin;
       var form = $('[data-profile]', account);
-      form.elements.name.value = p.name || ''; form.elements.phone.value = p.phone || '';
+      form.elements.name.value = p.name || '';
+      $('[data-phone]', account).textContent = pretty(p.phone) || 'Not added';
+      $('[data-phone-ok]', account).hidden = !p.phone_verified;
+      $('[data-phone-no]', account).hidden = !!p.phone_verified;
+      $('[data-phone-link]', account).textContent = p.phone_verified ? 'Change' : 'Verify now';
       ['booking', 'order'].forEach(function (kind) {
         var list = rows.filter(function (r) { return r.kind === kind; });
         $('[data-empty="' + kind + '"]', account).hidden = list.length > 0;
@@ -188,10 +284,9 @@
     $('[data-logout]', account).addEventListener('click', function () { sb.auth.signOut().then(function () { location.href = home; }); });
     $('[data-profile]', account).addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target;
-      if (!validPhone(f.elements.phone.value)) return say(account, 'Enter a valid 10-digit Indian mobile number.', 'error');
       busy(f, true);
       sb.auth.getUser().then(function (r) {
-        return sb.from('profiles').update({ name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim() }).eq('id', r.data.user.id);
+        return sb.from('profiles').update({ name: f.elements.name.value.trim() }).eq('id', r.data.user.id);
       }).then(function (r) {
         if (r.error) throw r.error;
         $('[data-first-name]', account).textContent = f.elements.name.value.trim().split(' ')[0];
@@ -212,7 +307,7 @@
       if (!p.is_admin) { $('[data-loading]', admin).hidden = true; say(admin, 'This page is only for the site admin.', 'error'); return; }
       return Promise.all([
         sb.from('requests').select('*').order('created_at', { ascending: false }).limit(500),
-        sb.from('profiles').select('id, name, email, phone'),
+        sb.from('profiles').select('id, name, email, phone, phone_verified'),
       ]).then(function (res) {
         if (res[0].error) throw res[0].error;
         var people = {}; (res[1].data || []).forEach(function (u) { people[u.id] = u; });
@@ -221,7 +316,7 @@
         rows.forEach(function (r) {
           var u = people[r.user_id] || {}, d = r.details || {}, tr = document.createElement('tr');
           cell(tr, r.id); cell(tr, when(r.created_at));
-          cell(tr, [u.name, u.phone || d.Phone, u.email].filter(Boolean).join(' · '));
+          cell(tr, [u.name, u.phone ? pretty(u.phone) + (u.phone_verified ? ' ✓ verified' : ' (not verified)') : d.Phone, u.email].filter(Boolean).join(' · '));
           cell(tr, (r.kind === 'booking' ? 'Booking: ' : 'Book: ') + r.item_title);
           cell(tr, Object.keys(d).filter(function (k) { return k !== 'Name' && k !== 'Phone'; }).map(function (k) { return k + ': ' + d[k]; }).join(' · '));
           cell(tr, rupees(r.amount_paise));

@@ -37,6 +37,7 @@ const pages = [
     ['/signup', '../static/signup', 'Create your account', {}],
     ['/forgot-password', '../static/forgot', 'Forgot password', {}],
     ['/reset-password', '../static/reset', 'Set a new password', {}],
+    ['/verify-phone', '../static/verify-phone', 'Verify your mobile', {}],
     ['/account', '../static/account', 'My account', {}],
     ['/admin', '../static/admin', 'Admin', {}],
   ] : []),

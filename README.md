@@ -40,7 +40,10 @@ all pages, services with fees, books, the dinacharya clock. Bookings, book order
      and add the redirect URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/**`. Under Sign In / Providers → Email, switch off "Confirm email" (no email verification; new accounts log in straight away).
   3. Put the project URL and the publishable key (Project Settings → API Keys) in `static.config.json` as
      `supabaseUrl` and `supabaseKey`. Both are public browser values; the SQL's row-level security protects the data.
-  4. After the doctor signs up, run `update public.profiles set is_admin = true where email = 'hitenanup@gmail.com';`
+  4. Mobile OTP (SMS) uses Twilio: in Supabase **Authentication → Sign In / Providers → Phone**, enable it, choose
+     **Twilio Verify**, and enter the Twilio Account SID, Auth Token and Verify Service SID. After sign-up the site asks for
+     the 6-digit code; verified mobiles can also log in with an OTP (Log in → Mobile OTP).
+  5. After the doctor signs up, run `update public.profiles set is_admin = true where email = 'hitenanup@gmail.com';`
 - Razorpay payment needs the Node server (Vercel, below). Once it is live, put its URL in
   `static.config.json` (`"backendUrl": "https://….vercel.app"`) or in the repository variable `BACKEND_URL`. The static site then shows
   Log in / Sign up and a "Book and pay online" button that link to it.
