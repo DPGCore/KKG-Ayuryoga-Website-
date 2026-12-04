@@ -25,10 +25,16 @@
           <% ['07:00','08:00','09:00','10:00','11:00','12:00','16:00','17:00','18:00','19:00'].forEach(t => { const h = +t.slice(0, 2); %><option value="<%= t %>"><%= (h % 12 || 12) + ':00 ' + (h < 12 ? 'am' : 'pm') %></option><% }) %>
         </select></div>
     </div>
+    <% const modes = item.modes || ['Online (video call)']; %>
+    <% if (modes.length > 1) { %>
     <label for="o-mode">How would you like to meet?</label>
     <select id="o-mode" name="Mode">
-      <% (item.modes || ['Online (video call)', 'In person, Panipat']).forEach(m => { %><option><%= m %></option><% }) %>
+      <% modes.forEach(m => { %><option><%= m %></option><% }) %>
     </select>
+    <% } else { %>
+    <input type="hidden" name="Mode" value="<%= modes[0] %>">
+    <p class="hint">All sessions are online. You get the video call link on WhatsApp before your session.</p>
+    <% } %>
     <label for="o-notes"><%= item.category === 'teaching' ? 'Anything we should know, such as your level or goal' : 'Your health concern or goal' %> <span class="optional">(optional)</span></label>
     <textarea id="o-notes" name="Concern" rows="3" maxlength="1000"></textarea>
     <p class="total">Fee <strong><%= rupees(price) %></strong></p>

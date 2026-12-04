@@ -77,7 +77,7 @@ const profile = {
 };
 
 // Seeded once into the database on first start. Fees are in rupees here.
-// `modes` lists how a service can be held; without it: online video call or in person in Panipat.
+// `modes` lists how a service can be held; without it: online video call. All sessions are online.
 const services = [
   // Consultations
   { slug: 'ayurveda-consultation', category: 'consultation', title: 'Ayurveda consultation',
@@ -91,7 +91,7 @@ const services = [
     duration: '45 minutes', fee: 1000, sort: 2 },
   { slug: 'reiki-healing', category: 'consultation', title: 'Reiki healing with consultation',
     summary: 'A Reiki session by a Level 3 practitioner, preceded by a short Ayurvedic consultation.',
-    details: 'Each session starts with a brief consultation to understand your concerns, followed by a Reiki healing session. Available in person and as distance Reiki over video call.',
+    details: 'Each session starts with a brief consultation to understand your concerns, followed by a Reiki healing session. Given as distance Reiki over a video call.',
     duration: '60 minutes', fee: 1500, sort: 3 },
 
   // Teaching
@@ -101,7 +101,7 @@ const services = [
     duration: '8 classes / month', fee: 4000, sort: 4 },
   { slug: 'yoga-teaching', category: 'teaching', title: 'Yoga classes',
     summary: 'Personal or small-group yoga classes from a Yoga Alliance certified 500-hour teacher.',
-    details: 'Structured classes in asana, pranayama, meditation and relaxation, adapted to your level. Fee is per month (12 classes). Online and in-person batches.',
+    details: 'Structured classes in asana, pranayama, meditation and relaxation, adapted to your level. Fee is per month (12 classes). Online batches by video call.',
     duration: '12 classes / month', fee: 5000, sort: 5 },
   { slug: 'prenatal-yoga', category: 'teaching', title: 'Pre- & post-natal yoga',
     summary: 'Safe yoga and breathing for pregnancy and recovery after childbirth.',

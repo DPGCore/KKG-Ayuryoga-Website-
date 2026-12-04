@@ -6,7 +6,7 @@ const { requireAuth } = require('../middleware/security');
 const router = express.Router();
 
 const SLOTS = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '16:00', '17:00', '18:00', '19:00'];
-const MODES = { online: 'Online (video call)', clinic: 'In person, Panipat' };
+const MODES = { online: 'Online (video call)' };
 const STATES = ['Andhra Pradesh','Arunachal Pradesh','Assam','Bihar','Chhattisgarh','Delhi','Goa','Gujarat','Haryana','Himachal Pradesh','Jammu & Kashmir','Jharkhand','Karnataka','Kerala','Ladakh','Madhya Pradesh','Maharashtra','Manipur','Meghalaya','Mizoram','Nagaland','Odisha','Puducherry','Punjab','Rajasthan','Sikkim','Tamil Nadu','Telangana','Tripura','Uttar Pradesh','Uttarakhand','West Bengal','Chandigarh','Andaman & Nicobar','Dadra & Nagar Haveli and Daman & Diu','Lakshadweep'];
 
 const todayISO = db.todayIST;
@@ -46,7 +46,7 @@ router.post('/services/:slug/book', requireAuth, async (req, res, next) => {
   let error = null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(form.date) || form.date < todayISO()) error = 'Choose today or a later date.';
   else if (!SLOTS.includes(form.slot)) error = 'Choose a time slot.';
-  else if (!MODES[form.mode]) error = 'Choose online or in person.';
+  else if (!MODES[form.mode]) error = 'Choose how you would like to meet.';
   else if ((await takenSlots(form.date)).includes(form.slot)) error = 'That slot was just booked. Choose another time.';
   if (error) {
     return res.status(400).render('pages/service', {
