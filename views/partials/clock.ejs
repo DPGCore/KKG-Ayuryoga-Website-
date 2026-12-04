@@ -21,7 +21,7 @@
     <% periods.forEach((p, i) => { %>
       <path class="seg seg-<%= p.dosha.toLowerCase() %>" data-seg="<%= i %>" d="<%= arc(p) %>"/>
       <% const [lx, ly] = pt((p.from + p.to) / 2, (R + r) / 2); %>
-      <text class="seg-label seg-label-<%= p.dosha.toLowerCase() %>" x="<%= lx %>" y="<%= ly %>" text-anchor="middle" dominant-baseline="central"><%= p.dosha %></text>
+      <text class="seg-label seg-label-<%= p.dosha.toLowerCase() %>" data-seg-label="<%= i %>" x="<%= lx %>" y="<%= ly %>" text-anchor="middle" dominant-baseline="central"><%= p.dosha %></text>
     <% }) %>
     <% for (let h = 0; h < 24; h++) { const [a1, b1] = pt(h, R + 6), [a2, b2] = pt(h, R + (h % 6 === 0 ? 16 : 11)); %>
       <line class="tick<%= h % 6 === 0 ? ' tick-major' : '' %>" x1="<%= a1 %>" y1="<%= b1 %>" x2="<%= a2 %>" y2="<%= b2 %>"/>

@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=69de45df4d">
+  <link rel="stylesheet" href="../css/style.css?v=3d42b27585">
   <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 </head>
 <body data-wa="918816009563" data-sb-url="https://knhmgrbfmnyiragviccv.supabase.co" data-sb-key="sb_publishable_UhBacT_h3VooiTISld4h-A_X5X0bqKz">
@@ -48,60 +48,54 @@
 
 
 
-<section class="page-head">
-  <div class="wrap">
-    <h1>Dinacharya: a daily routine that suits you</h1>
-    <p class="lead">Dinacharya is the Ayurvedic daily routine described in Ashtanga Hridayam. It aligns waking, eating, work and sleep with the rhythm of the doshas through the day.</p>
+
+<section class="dc-head">
+  <div class="wrap dc-head-grid">
+    <div>
+      <h1>Dinacharya: a daily routine that suits you</h1>
+      <p class="sv-lead">Dinacharya is the Ayurvedic daily routine described in Ashtanga Hridayam. It times waking, eating, work and sleep to the rhythm of the three doshas through the day.</p>
+      <div class="ab-actions">
+        <a class="btn btn-light" href="#plans">Get a personal schedule</a>
+        <a class="btn btn-outline-light" href="#routine">See a classic routine</a>
+      </div>
+    </div>
+    <ul class="dc-facts">
+      <li><strong>3 doshas</strong>Kapha, Pitta and Vata</li>
+      <li><strong>Twice a day</strong>each dosha rules two 4-hour periods</li>
+      <li><strong>From ₹700</strong>for a written personal plan</li>
+    </ul>
   </div>
 </section>
 
-<section class="wrap split split-top">
-  <div class="prose">
-    <h2>A classic dinacharya</h2>
-    <table class="table schedule">
-      <thead><tr><th scope="col">Time</th><th scope="col">Practice</th></tr></thead>
-      <tbody>
-        <tr><td>4:30 – 5:30 am</td><td>Wake in Brahma muhurta; drink warm water; empty the bowels</td></tr>
-        <tr><td>5:30 – 6:00 am</td><td>Dantadhavana (teeth), jihva nirlekhana (tongue scraping), gandusha (oil pulling), nasya</td></tr>
-        <tr><td>6:00 – 7:00 am</td><td>Abhyanga (oil massage), yoga asana, pranayama</td></tr>
-        <tr><td>7:00 – 8:00 am</td><td>Bath, meditation, a light breakfast</td></tr>
-        <tr><td>12:00 – 1:00 pm</td><td>Main meal, when digestive fire is strongest; a short walk after</td></tr>
-        <tr><td>5:00 – 6:00 pm</td><td>Evening walk or gentle exercise</td></tr>
-        <tr><td>7:00 – 7:30 pm</td><td>Light, early dinner</td></tr>
-        <tr><td>By 10:00 pm</td><td>Sleep, before the Pitta night period begins</td></tr>
-      </tbody>
-    </table>
-    <p class="muted small">A general guide. Your schedule depends on your prakriti, age, work hours, health and the season; that is what a personal plan works out.</p>
-  </div>
-  <div>
-    
+<section class="wrap dc-clock-sec" aria-labelledby="clock-h">
+  <div class="dc-clock">
 <figure class="clock" data-clock data-periods='[{&#34;from&#34;:2,&#34;to&#34;:6,&#34;dosha&#34;:&#34;Vata&#34;,&#34;tip&#34;:&#34;Brahma muhurta. Wake before sunrise; meditation and pranayama come easily.&#34;},{&#34;from&#34;:6,&#34;to&#34;:10,&#34;dosha&#34;:&#34;Kapha&#34;,&#34;tip&#34;:&#34;Move the body: yoga, a brisk walk, exercise. Keep breakfast light.&#34;},{&#34;from&#34;:10,&#34;to&#34;:14,&#34;dosha&#34;:&#34;Pitta&#34;,&#34;tip&#34;:&#34;Digestive fire is strongest. Eat the main meal of the day.&#34;},{&#34;from&#34;:14,&#34;to&#34;:18,&#34;dosha&#34;:&#34;Vata&#34;,&#34;tip&#34;:&#34;Good hours for study and creative work. Warm drinks, a light snack.&#34;},{&#34;from&#34;:18,&#34;to&#34;:22,&#34;dosha&#34;:&#34;Kapha&#34;,&#34;tip&#34;:&#34;Wind down. A light, early dinner, and bed by ten.&#34;},{&#34;from&#34;:22,&#34;to&#34;:26,&#34;dosha&#34;:&#34;Pitta&#34;,&#34;tip&#34;:&#34;The body digests and repairs during deep sleep.&#34;}]'>
   <svg viewBox="-26 -8 372 336" role="img" aria-labelledby="clock-title">
     <title id="clock-title">Ayurvedic day clock showing the Vata, Pitta and Kapha periods</title>
     
       <path class="seg seg-vata" data-seg="0" d="M226.00 45.68 A132 132 0 0 1 292.00 160.00 L252.00 160.00 A92 92 0 0 0 206.00 80.33 Z"/>
       
-      <text class="seg-label seg-label-vata" x="256.99" y="104.00" text-anchor="middle" dominant-baseline="central">Vata</text>
+      <text class="seg-label seg-label-vata" data-seg-label="0" x="256.99" y="104.00" text-anchor="middle" dominant-baseline="central">Vata</text>
     
       <path class="seg seg-kapha" data-seg="1" d="M292.00 160.00 A132 132 0 0 1 226.00 274.32 L206.00 239.67 A92 92 0 0 0 252.00 160.00 Z"/>
       
-      <text class="seg-label seg-label-kapha" x="256.99" y="216.00" text-anchor="middle" dominant-baseline="central">Kapha</text>
+      <text class="seg-label seg-label-kapha" data-seg-label="1" x="256.99" y="216.00" text-anchor="middle" dominant-baseline="central">Kapha</text>
     
       <path class="seg seg-pitta" data-seg="2" d="M226.00 274.32 A132 132 0 0 1 94.00 274.32 L114.00 239.67 A92 92 0 0 0 206.00 239.67 Z"/>
       
-      <text class="seg-label seg-label-pitta" x="160.00" y="272.00" text-anchor="middle" dominant-baseline="central">Pitta</text>
+      <text class="seg-label seg-label-pitta" data-seg-label="2" x="160.00" y="272.00" text-anchor="middle" dominant-baseline="central">Pitta</text>
     
       <path class="seg seg-vata" data-seg="3" d="M94.00 274.32 A132 132 0 0 1 28.00 160.00 L68.00 160.00 A92 92 0 0 0 114.00 239.67 Z"/>
       
-      <text class="seg-label seg-label-vata" x="63.01" y="216.00" text-anchor="middle" dominant-baseline="central">Vata</text>
+      <text class="seg-label seg-label-vata" data-seg-label="3" x="63.01" y="216.00" text-anchor="middle" dominant-baseline="central">Vata</text>
     
       <path class="seg seg-kapha" data-seg="4" d="M28.00 160.00 A132 132 0 0 1 94.00 45.68 L114.00 80.33 A92 92 0 0 0 68.00 160.00 Z"/>
       
-      <text class="seg-label seg-label-kapha" x="63.01" y="104.00" text-anchor="middle" dominant-baseline="central">Kapha</text>
+      <text class="seg-label seg-label-kapha" data-seg-label="4" x="63.01" y="104.00" text-anchor="middle" dominant-baseline="central">Kapha</text>
     
       <path class="seg seg-pitta" data-seg="5" d="M94.00 45.68 A132 132 0 0 1 226.00 45.68 L206.00 80.33 A92 92 0 0 0 114.00 80.33 Z"/>
       
-      <text class="seg-label seg-label-pitta" x="160.00" y="48.00" text-anchor="middle" dominant-baseline="central">Pitta</text>
+      <text class="seg-label seg-label-pitta" data-seg-label="5" x="160.00" y="48.00" text-anchor="middle" dominant-baseline="central">Pitta</text>
     
     
       <line class="tick tick-major" x1="160.00" y1="22.00" x2="160.00" y2="12.00"/>
@@ -171,15 +165,100 @@
   </svg>
   <figcaption data-tip>Each day passes twice through Kapha, Pitta and Vata. Dinacharya plans your day around them.</figcaption>
 </figure>
-
+</div>
+  <div>
+    <h2 id="clock-h">The day in three doshas</h2>
+    <p class="muted">The clock shows the time in India now and which dosha is strongest. Each one shapes what the body does best in its hours.</p>
+    <ul class="dc-doshas">
+      
+        <li class="dc-kapha">
+          <div class="dc-dosha-top"><h3>Kapha</h3><span>6–10 am and 6–10 pm</span></div>
+          <p class="dc-quality">Steady, heavy, slow</p>
+          <p>Mornings are for moving the body: yoga, a brisk walk, exercise. Evenings are for winding down, with a light dinner and an early night.</p>
+        </li>
+      
+        <li class="dc-pitta">
+          <div class="dc-dosha-top"><h3>Pitta</h3><span>10 am–2 pm and 10 pm–2 am</span></div>
+          <p class="dc-quality">Hot, sharp, intense</p>
+          <p>Digestive fire is strongest at midday, so this is the time for the main meal. At night the body digests and repairs during deep sleep.</p>
+        </li>
+      
+        <li class="dc-vata">
+          <div class="dc-dosha-top"><h3>Vata</h3><span>2–6 pm and 2–6 am</span></div>
+          <p class="dc-quality">Light, quick, moving</p>
+          <p>The hours before dawn suit meditation and pranayama. Afternoons suit study and creative work, with a warm drink to stay grounded.</p>
+        </li>
+      
+    </ul>
   </div>
 </section>
 
-<section class="band">
+<section class="dc-routine" id="routine" aria-labelledby="routine-h">
   <div class="wrap">
-    <div class="svc-group">
-      <h2>Get a personal schedule</h2>
-      <ul class="svc-list">
+    <h2 id="routine-h">A classic dinacharya</h2>
+    <p class="muted dc-note">A general guide. Your own schedule depends on your prakriti, age, work hours, health and the season, and that is what a personal plan works out.</p>
+    <div class="dc-day">
+      
+        <div class="dc-part">
+          <h3>Before sunrise</h3>
+          <ol>
+            
+              <li><span class="dc-time">4:30 – 5:30 am</span><div><strong>Wake in Brahma muhurta</strong><p>Drink warm water and empty the bowels.</p></div></li>
+            
+              <li><span class="dc-time">5:30 – 6:00 am</span><div><strong>Cleanse</strong><p>Dantadhavana (teeth), jihva nirlekhana (tongue scraping), gandusha (oil pulling) and nasya.</p></div></li>
+            
+          </ol>
+        </div>
+      
+        <div class="dc-part">
+          <h3>Morning</h3>
+          <ol>
+            
+              <li><span class="dc-time">6:00 – 7:00 am</span><div><strong>Abhyanga and yoga</strong><p>Oil massage, yoga asana and pranayama.</p></div></li>
+            
+              <li><span class="dc-time">7:00 – 8:00 am</span><div><strong>Bath and breakfast</strong><p>Bath, meditation and a light breakfast.</p></div></li>
+            
+          </ol>
+        </div>
+      
+        <div class="dc-part">
+          <h3>Midday</h3>
+          <ol>
+            
+              <li><span class="dc-time">12:00 – 1:00 pm</span><div><strong>Main meal</strong><p>Eat the largest meal when digestive fire is strongest, then take a short walk.</p></div></li>
+            
+          </ol>
+        </div>
+      
+        <div class="dc-part">
+          <h3>Evening and night</h3>
+          <ol>
+            
+              <li><span class="dc-time">5:00 – 6:00 pm</span><div><strong>Gentle exercise</strong><p>An evening walk or light exercise.</p></div></li>
+            
+              <li><span class="dc-time">7:00 – 7:30 pm</span><div><strong>Early dinner</strong><p>A light dinner, well before bedtime.</p></div></li>
+            
+              <li><span class="dc-time">By 10:00 pm</span><div><strong>Sleep</strong><p>Go to bed before the Pitta night period begins.</p></div></li>
+            
+          </ol>
+        </div>
+      
+    </div>
+  </div>
+</section>
+
+<section class="wrap dc-plans" id="plans" aria-labelledby="plans-h">
+  <div class="dc-plans-intro">
+    <h2 id="plans-h">Get a personal schedule</h2>
+    <p>Dr. Anup Lata writes a routine around you: your body type, your work and sleep hours, your health and the season.</p>
+    <ul class="ab-list">
+      <li>Prakriti (body type) assessment</li>
+      <li>Wake, meal and sleep times that fit your work</li>
+      <li>Diet, yoga and self-care for your body type</li>
+      <li>Changes for the season (ritucharya)</li>
+    </ul>
+  </div>
+  <ul class="svc-list">
   
     <li class="svc">
       <div class="svc-main">
@@ -203,8 +282,6 @@
   
 </ul>
 
-    </div>
-  </div>
 </section>
 
 </main>
@@ -238,7 +315,7 @@
 <script src="../js/auth.js?v=54b6684d04" defer></script>
 
 
-<script src="../js/main.js?v=29a074e90b" defer></script>
+<script src="../js/main.js?v=1818b102dd" defer></script>
 </body>
 </html>
 

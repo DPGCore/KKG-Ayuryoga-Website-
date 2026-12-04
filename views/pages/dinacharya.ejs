@@ -1,42 +1,99 @@
 <%- include('../partials/top') %>
+<%
+  const doshas = [
+    { name: 'Kapha', cls: 'kapha', hours: '6–10 am and 6–10 pm', quality: 'Steady, heavy, slow',
+      text: 'Mornings are for moving the body: yoga, a brisk walk, exercise. Evenings are for winding down, with a light dinner and an early night.' },
+    { name: 'Pitta', cls: 'pitta', hours: '10 am–2 pm and 10 pm–2 am', quality: 'Hot, sharp, intense',
+      text: 'Digestive fire is strongest at midday, so this is the time for the main meal. At night the body digests and repairs during deep sleep.' },
+    { name: 'Vata', cls: 'vata', hours: '2–6 pm and 2–6 am', quality: 'Light, quick, moving',
+      text: 'The hours before dawn suit meditation and pranayama. Afternoons suit study and creative work, with a warm drink to stay grounded.' },
+  ];
+  const day = [
+    { part: 'Before sunrise', items: [
+      ['4:30 – 5:30 am', 'Wake in Brahma muhurta', 'Drink warm water and empty the bowels.'],
+      ['5:30 – 6:00 am', 'Cleanse', 'Dantadhavana (teeth), jihva nirlekhana (tongue scraping), gandusha (oil pulling) and nasya.'],
+    ] },
+    { part: 'Morning', items: [
+      ['6:00 – 7:00 am', 'Abhyanga and yoga', 'Oil massage, yoga asana and pranayama.'],
+      ['7:00 – 8:00 am', 'Bath and breakfast', 'Bath, meditation and a light breakfast.'],
+    ] },
+    { part: 'Midday', items: [
+      ['12:00 – 1:00 pm', 'Main meal', 'Eat the largest meal when digestive fire is strongest, then take a short walk.'],
+    ] },
+    { part: 'Evening and night', items: [
+      ['5:00 – 6:00 pm', 'Gentle exercise', 'An evening walk or light exercise.'],
+      ['7:00 – 7:30 pm', 'Early dinner', 'A light dinner, well before bedtime.'],
+      ['By 10:00 pm', 'Sleep', 'Go to bed before the Pitta night period begins.'],
+    ] },
+  ];
+%>
 
-<section class="page-head">
-  <div class="wrap">
-    <h1>Dinacharya: a daily routine that suits you</h1>
-    <p class="lead">Dinacharya is the Ayurvedic daily routine described in Ashtanga Hridayam. It aligns waking, eating, work and sleep with the rhythm of the doshas through the day.</p>
+<section class="dc-head">
+  <div class="wrap dc-head-grid">
+    <div>
+      <h1>Dinacharya: a daily routine that suits you</h1>
+      <p class="sv-lead">Dinacharya is the Ayurvedic daily routine described in Ashtanga Hridayam. It times waking, eating, work and sleep to the rhythm of the three doshas through the day.</p>
+      <div class="ab-actions">
+        <a class="btn btn-light" href="#plans">Get a personal schedule</a>
+        <a class="btn btn-outline-light" href="#routine">See a classic routine</a>
+      </div>
+    </div>
+    <ul class="dc-facts">
+      <li><strong>3 doshas</strong>Kapha, Pitta and Vata</li>
+      <li><strong>Twice a day</strong>each dosha rules two 4-hour periods</li>
+      <li><strong>From ₹<%= Math.min(...plans.map(p => p.fee_paise)) / 100 %></strong>for a written personal plan</li>
+    </ul>
   </div>
 </section>
 
-<section class="wrap split split-top">
-  <div class="prose">
-    <h2>A classic dinacharya</h2>
-    <table class="table schedule">
-      <thead><tr><th scope="col">Time</th><th scope="col">Practice</th></tr></thead>
-      <tbody>
-        <tr><td>4:30 – 5:30 am</td><td>Wake in Brahma muhurta; drink warm water; empty the bowels</td></tr>
-        <tr><td>5:30 – 6:00 am</td><td>Dantadhavana (teeth), jihva nirlekhana (tongue scraping), gandusha (oil pulling), nasya</td></tr>
-        <tr><td>6:00 – 7:00 am</td><td>Abhyanga (oil massage), yoga asana, pranayama</td></tr>
-        <tr><td>7:00 – 8:00 am</td><td>Bath, meditation, a light breakfast</td></tr>
-        <tr><td>12:00 – 1:00 pm</td><td>Main meal, when digestive fire is strongest; a short walk after</td></tr>
-        <tr><td>5:00 – 6:00 pm</td><td>Evening walk or gentle exercise</td></tr>
-        <tr><td>7:00 – 7:30 pm</td><td>Light, early dinner</td></tr>
-        <tr><td>By 10:00 pm</td><td>Sleep, before the Pitta night period begins</td></tr>
-      </tbody>
-    </table>
-    <p class="muted small">A general guide. Your schedule depends on your prakriti, age, work hours, health and the season; that is what a personal plan works out.</p>
-  </div>
+<section class="wrap dc-clock-sec" aria-labelledby="clock-h">
+  <div class="dc-clock"><%- include('../partials/clock') %></div>
   <div>
-    <%- include('../partials/clock') %>
+    <h2 id="clock-h">The day in three doshas</h2>
+    <p class="muted">The clock shows the time in India now and which dosha is strongest. Each one shapes what the body does best in its hours.</p>
+    <ul class="dc-doshas">
+      <% doshas.forEach(d => { %>
+        <li class="dc-<%= d.cls %>">
+          <div class="dc-dosha-top"><h3><%= d.name %></h3><span><%= d.hours %></span></div>
+          <p class="dc-quality"><%= d.quality %></p>
+          <p><%= d.text %></p>
+        </li>
+      <% }) %>
+    </ul>
   </div>
 </section>
 
-<section class="band">
+<section class="dc-routine" id="routine" aria-labelledby="routine-h">
   <div class="wrap">
-    <div class="svc-group">
-      <h2>Get a personal schedule</h2>
-      <%- include('../partials/service-list', { list: plans }) %>
+    <h2 id="routine-h">A classic dinacharya</h2>
+    <p class="muted dc-note">A general guide. Your own schedule depends on your prakriti, age, work hours, health and the season, and that is what a personal plan works out.</p>
+    <div class="dc-day">
+      <% day.forEach(g => { %>
+        <div class="dc-part">
+          <h3><%= g.part %></h3>
+          <ol>
+            <% g.items.forEach(([t, title, text]) => { %>
+              <li><span class="dc-time"><%= t %></span><div><strong><%= title %></strong><p><%= text %></p></div></li>
+            <% }) %>
+          </ol>
+        </div>
+      <% }) %>
     </div>
   </div>
+</section>
+
+<section class="wrap dc-plans" id="plans" aria-labelledby="plans-h">
+  <div class="dc-plans-intro">
+    <h2 id="plans-h">Get a personal schedule</h2>
+    <p>Dr. Anup Lata writes a routine around you: your body type, your work and sleep hours, your health and the season.</p>
+    <ul class="ab-list">
+      <li>Prakriti (body type) assessment</li>
+      <li>Wake, meal and sleep times that fit your work</li>
+      <li>Diet, yoga and self-care for your body type</li>
+      <li>Changes for the season (ritucharya)</li>
+    </ul>
+  </div>
+  <%- include('../partials/service-list', { list: plans }) %>
 </section>
 
 <%- include('../partials/bottom') %>

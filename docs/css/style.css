@@ -668,3 +668,46 @@ p { margin: 0 0 1em; }
 .ct-hours dd { margin: 0; font-weight: 500; }
 .ct-emergency { margin: 0; padding: 1rem 1.1rem; background: var(--white); border-left: 4px solid var(--kumkum); border-radius: var(--r-sm); font-size: .95rem; color: var(--muted); }
 .ct-emergency strong { color: var(--kumkum); }
+
+/* Dinacharya page */
+.dc-head { background: var(--leaf); color: var(--sage-2); padding: clamp(2.6rem, 6vw, 4.5rem) 0; }
+.dc-head h1 { color: var(--white); max-width: 18ch; margin-bottom: .4em; }
+.dc-head .sv-lead { margin-bottom: 1.8rem; }
+.dc-head-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(240px, .6fr); gap: 2rem 4rem; align-items: end; }
+.dc-facts { list-style: none; margin: 0; padding: 0; }
+.dc-facts li { display: flex; flex-direction: column; padding: .8rem 0; border-bottom: 1px solid rgba(237,240,230,.15); color: var(--sage-3); font-size: .95rem; }
+.dc-facts strong { font-family: var(--display); font-weight: 400; font-size: 1.4rem; color: var(--turmeric-soft); }
+@media (max-width: 860px) { .dc-head-grid { grid-template-columns: 1fr; } }
+
+.dc-clock-sec { display: grid; grid-template-columns: minmax(280px, .9fr) 1.1fr; gap: clamp(2rem, 5vw, 4rem); align-items: center; padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.dc-clock .clock figcaption { margin-inline: auto; text-align: center; }
+.dc-clock svg { max-width: 440px; margin-inline: auto; }
+@media (max-width: 860px) { .dc-clock-sec { grid-template-columns: 1fr; } }
+.dc-doshas { list-style: none; margin: 1.4rem 0 0; padding: 0; display: grid; gap: 1rem; }
+.dc-doshas li { background: var(--white); border: 1px solid var(--sage-2); border-left: 6px solid; border-radius: var(--r-sm); padding: 1rem 1.2rem; }
+.dc-kapha { border-left-color: var(--leaf) !important; }
+.dc-pitta { border-left-color: var(--turmeric) !important; }
+.dc-vata { border-left-color: var(--vata) !important; }
+.dc-dosha-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .3rem 1rem; }
+.dc-dosha-top h3 { margin: 0; }
+.dc-dosha-top span { font-size: .9rem; color: var(--muted); }
+.dc-quality { margin: .1rem 0 .4rem; font-weight: 500; color: var(--leaf-3); font-size: .95rem; }
+.dc-doshas p:last-child { margin: 0; color: var(--muted); }
+
+.dc-routine { background: var(--white); padding: clamp(2.5rem, 6vw, 4.5rem) 0; }
+.dc-note { max-width: 62ch; }
+.dc-day { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 2rem; }
+.dc-part h3 { font-size: 1.3rem; padding-bottom: .6rem; border-bottom: 2px solid var(--leaf); }
+.dc-part ol { list-style: none; margin: 0; padding: 0; }
+.dc-part li { padding: .9rem 0; border-bottom: 1px solid var(--sage-2); }
+.dc-time { display: inline-block; font-size: .85rem; font-weight: 500; color: var(--leaf); background: var(--sage); border-radius: 999px; padding: .15rem .65rem; margin-bottom: .45rem; }
+.dc-part strong { display: block; font-family: var(--display); font-weight: 400; font-size: 1.12rem; color: var(--ink); }
+.dc-part p { margin: .2rem 0 0; color: var(--muted); font-size: .95rem; }
+@media (max-width: 960px) { .dc-day { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 560px) { .dc-day { grid-template-columns: 1fr; } }
+
+.dc-plans { display: grid; grid-template-columns: minmax(240px, .8fr) 1.2fr; gap: 2rem 4rem; align-items: start; padding: clamp(2.5rem, 6vw, 4.5rem) 0; scroll-margin-top: 80px; }
+.dc-plans-intro p { color: var(--muted); }
+.dc-plans .svc-list { border-top: 2px solid var(--leaf); }
+@media (max-width: 860px) { .dc-plans { grid-template-columns: 1fr; } }
+.clock.is-live .seg-label-kapha:not(.is-now) { fill: var(--leaf); }

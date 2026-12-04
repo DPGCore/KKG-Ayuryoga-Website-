@@ -39,6 +39,8 @@
       periods.forEach(function (p, i) {
         var on = hx >= p.from && hx < p.to;
         segs[i].classList.toggle('is-now', on);
+        var lbl = clock.querySelector('[data-seg-label="' + i + '"]');
+        if (lbl) lbl.classList.toggle('is-now', on);
         if (on) {
           doshaEl.textContent = p.dosha + ' time in India';
           tipEl.innerHTML = '';
