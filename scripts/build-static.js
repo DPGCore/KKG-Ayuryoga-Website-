@@ -46,7 +46,7 @@ const pages = [
     ['/admin', '../static/admin', 'Admin', {}],
   ] : []),
   ...services.map((s) => [`/services/${s.slug}`, 'service', s.title, { service: s }]),
-  ...books.map((b) => [`/books/${b.slug}`, 'book', b.title, { book: b }]),
+  ...books.map((b) => [`/books/${b.slug}`, 'book', b.title, { book: b, allBooks: books }]),
 ];
 const staticRoutes = new Set(pages.map((p) => p[0]));
 

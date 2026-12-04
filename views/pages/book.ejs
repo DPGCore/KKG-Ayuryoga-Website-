@@ -4,7 +4,7 @@
   <div class="wrap">
     <p class="crumb"><a href="/books">Books</a></p>
     <h1><%= book.title %></h1>
-    <p class="lead"><%= profile.name %>. <%= book.publisher %><%= book.year ? `, ${book.year}` : '' %>.</p>
+    <p class="lead">By <%= profile.name %><%= book.language ? `, in ${book.language}` : '' %></p>
   </div>
 </section>
 
@@ -23,7 +23,9 @@
           <dt>Format</dt><dd><%= book.buyUrl ? `${book.formatLabel}, sold by ${book.store}` : isPrint ? 'Paperback, shipped by courier' : (locals.staticSite ? 'E-book (PDF), sent to you on WhatsApp or email' : 'E-book (PDF download)') %></dd>
           <% if (book.language) { %><dt>Language</dt><dd><%= book.language %></dd><% } %>
           <% if (!locals.staticSite) { %><dt>Price</dt><dd><%= rupees(book.price_paise) %> <%= isPrint ? 'per copy, delivery included' : '' %></dd><% } %>
-          <% if (isPrint) { %><dt>Availability</dt><dd><%= book.stock > 0 ? 'In stock, ships in 3–5 working days' : 'Out of stock' %></dd><% } %>
+          <% if (book.subject) { %><dt>Subject</dt><dd><%= book.subject %></dd><% } %>
+          <dt>Publisher</dt><dd><%= book.publisher %></dd>
+          <% if (isPrint && !book.buyUrl) { %><dt>Availability</dt><dd><%= book.stock > 0 ? 'In stock, ships in 3–5 working days' : 'Out of stock' %></dd><% } %>
         </dl>
       </div>
     </div>
@@ -80,5 +82,21 @@
   </form>
   <% } %>
 </section>
+
+<% const others = (locals.allBooks || []).filter(x => x.slug !== book.slug); if (others.length) { %>
+<section class="band band-plain bk-more">
+  <div class="wrap">
+    <div class="section-head"><h2>More books by <%= profile.name %></h2><a class="text-link" href="/books">All books</a></div>
+    <ul class="ab-shelf">
+      <% others.forEach(b => { %>
+        <li><a href="/books/<%= b.slug %>">
+          <% if (b.cover) { %><img src="<%= b.cover %>" alt="" loading="lazy" width="200" height="300"><% } else { %><span class="ab-plain"><%= b.title %></span><% } %>
+          <span class="ab-book-title"><%= b.title %></span>
+        </a></li>
+      <% }) %>
+    </ul>
+  </div>
+</section>
+<% } %>
 
 <%- include('../partials/bottom') %>
