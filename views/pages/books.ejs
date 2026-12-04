@@ -8,6 +8,9 @@
 </section>
 
 <section class="wrap">
+  <% if (locals.booksOnSale === false) { %>
+    <p class="notice notice-info" role="status">E-book sales are under maintenance. You can browse the books, but buying is paused for now.</p>
+  <% } %>
   <% if (books.length) { %>
     <div class="book-row book-grid">
       <% books.forEach(b => { %><%- include('../partials/book-card', { b }) %><% }) %>

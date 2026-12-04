@@ -2,5 +2,6 @@
   "backendUrl": "",
   "supabaseUrl": "https://knhmgrbfmnyiragviccv.supabase.co",
   "supabaseKey": "sb_publishable_UhBacT_h3VooiTISld4h-A_X5X0bqKz",
-  "smsOtp": false
+  "smsOtp": false,
+  "booksOnSale": false
 }

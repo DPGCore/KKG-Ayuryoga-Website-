@@ -495,3 +495,9 @@ p { margin: 0 0 1em; }
   .cli-table td:last-child { grid-column: 2; grid-row: 1; }
 }
 .desk > .wrap > .notice { position: sticky; top: 5.25rem; z-index: 30; box-shadow: 0 6px 20px rgba(31, 59, 45, .16); }
+
+/* Book sales paused */
+.maint h2 { margin-bottom: .4rem; }
+.maint p { margin: 0 0 .75rem; }
+.maint .btn { margin-top: .5rem; }
+.book-unavailable { margin: .15rem 0 0; font-size: .9rem; font-weight: 500; color: #5c4508; }

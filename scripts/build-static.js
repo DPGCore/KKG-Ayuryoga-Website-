@@ -20,6 +20,8 @@ const sbKey = String(process.env.SUPABASE_KEY || config.supabaseKey || '');
 // SMS OTP needs a paid SMS provider (Twilio) set up in Supabase; off = free WhatsApp verification.
 const smsOtp = String(process.env.SMS_OTP || config.smsOtp || '') === 'true';
 const supabase = sbUrl && sbKey ? { url: sbUrl, key: sbKey, smsOtp } : null;
+// false = e-book sales "under maintenance": book pages show a notice instead of the order form.
+const booksOnSale = config.booksOnSale !== false;
 
 const services = rawServices.map((s, i) => ({ id: i + 1, active: true, fee_paise: s.fee * 100, ...s }));
 const books = rawBooks.map((b, i) => ({ id: i + 1, active: true, price_paise: b.price * 100, year: b.year || null, ...b }));
@@ -84,7 +86,7 @@ for (const [route, view, title, data] of pages) {
     {
       profile, rupees, statusLabel, categoryLabels, fmtDate, photo,
       path: route, title, user: null, flash: null, csrf: '',
-      staticSite: true, backendUrl, supabase, smsOtp, ...data,
+      staticSite: true, backendUrl, supabase, smsOtp, booksOnSale, ...data,
     },
     { filename: path.join(root, 'views', 'pages', `${view}.ejs`) },
   );
