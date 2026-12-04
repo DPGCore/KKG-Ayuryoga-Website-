@@ -503,3 +503,7 @@ p { margin: 0 0 1em; }
 .book-unavailable { margin: .15rem 0 0; font-size: .9rem; font-weight: 500; color: #5c4508; }
 .book-price span:first-child { margin-left: 0; }
 .book-buy { margin: .6rem 0 0; }
+.book-cover-img { padding: 0; background: var(--sage-3); }
+.book-cover-img::after { display: none; }
+.book-cover-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.book-local { font-size: 1.15rem; font-weight: 600; margin: 0 0 .5rem; }

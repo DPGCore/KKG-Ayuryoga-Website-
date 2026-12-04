@@ -1,13 +1,17 @@
 <article class="book">
+  <% if (b.cover) { %>
+  <a class="book-cover book-cover-img" href="/books/<%= b.slug %>" aria-hidden="true" tabindex="-1"><img src="<%= b.cover %>" alt="" loading="lazy" width="648" height="1024"></a>
+  <% } else { %>
   <a class="book-cover" href="/books/<%= b.slug %>" aria-hidden="true" tabindex="-1">
     <span class="cover-title"><%= b.title %></span>
     <span class="cover-author"><%= profile.name %></span>
   </a>
+  <% } %>
   <h3><a href="/books/<%= b.slug %>"><%= b.title %></a></h3>
   <p class="book-pub"><%= b.publisher %><%= b.year ? `, ${b.year}` : '' %></p>
   <% if (b.buyUrl) { %>
-  <p class="book-price"><span>Kindle eBook</span></p>
-  <p class="book-buy"><a class="btn btn-small" href="<%= b.buyUrl %>" target="_blank" rel="noopener">Buy on Amazon<span class="sr-only"> (opens Amazon)</span></a></p>
+  <p class="book-price"><span><%= b.formatLabel %><%= b.language ? ` · ${b.language}` : '' %></span></p>
+  <p class="book-buy"><a class="btn btn-small" href="<%= b.buyUrl %>" target="_blank" rel="noopener">Buy on <%= b.store %><span class="sr-only"> (opens <%= b.store %>)</span></a></p>
   <% } else { %>
   <p class="book-price"><% if (!locals.staticSite) { %><%= rupees(b.price_paise) %> <% } %><span><%= b.format === 'ebook' ? 'E-book' : 'Paperback' %></span></p>
   <% if (locals.booksOnSale === false) { %><p class="book-unavailable">Currently unavailable</p><% } %>

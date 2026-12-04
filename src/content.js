@@ -127,10 +127,17 @@ const services = [
     duration: '30 days, 4 follow-ups', fee: 2100, sort: 10 },
 ];
 
-// Books by Dr. Anup Lata. Each is bought on Amazon (buyUrl); the site only links to it.
+// Books by Dr. Anup Lata. Each is bought from its seller (buyUrl, store); the site only links to it.
+// cover: image under public/img/books (optional). formatLabel: shown on the card and book page.
 const books = [
+  { slug: 'yoga-pranayam-chikitsa-rahasya', title: 'Yoga and Pranayam Chikitsa Rahasya',
+    titleLocal: 'योग एवं प्राणायाम चिकित्सा रहस्य',
+    publisher: 'Chaukhambha Orientalia, Varanasi', language: 'Hindi', format: 'print',
+    formatLabel: 'Paperback', store: 'Chaukhambha', cover: '/img/books/yoga-pranayam-chikitsa-rahasya.jpg',
+    description: 'A Hindi book by Dr. Anup Lata on yoga and pranayama in therapy (chikitsa). A reference book for BAMS Swasthavritta students and for readers who practise yoga for health. Published by Chaukhambha Orientalia, Varanasi.',
+    buyUrl: 'https://www.chaukhambha.com/product/yoga-chikitsa-udar-rog-nivaran/' },
   { slug: 'recognising-ultimate-truth', title: 'Recognising Ultimate Truth',
-    publisher: 'Kindle Edition', format: 'kindle',
+    publisher: 'Kindle Edition', format: 'kindle', formatLabel: 'Kindle eBook', store: 'Amazon',
     description: 'A book by Dr. Anup Lata, available as a Kindle eBook on Amazon. Read it on the free Kindle app on your phone, tablet or computer, or on a Kindle device.',
     buyUrl: 'https://www.amazon.in/RECOGNISING-ULTIMATE-TRUTH-SOLUTION-PROBLEM-ebook/dp/B0B86H1GM2' },
 ];

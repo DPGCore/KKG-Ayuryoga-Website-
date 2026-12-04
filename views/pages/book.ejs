@@ -11,11 +11,16 @@
 <section class="wrap prose-grid">
   <div class="prose">
     <div class="book-detail">
+      <% if (book.cover) { %>
+      <div class="book-cover book-cover-img book-cover-lg"><img src="<%= book.cover %>" alt="Cover of <%= book.title %>" width="648" height="1024"></div>
+      <% } else { %>
       <div class="book-cover book-cover-lg" aria-hidden="true"><span class="cover-title"><%= book.title %></span><span class="cover-author"><%= profile.name %></span></div>
+      <% } %>
       <div>
+        <% if (book.titleLocal) { %><p class="book-local" lang="hi"><%= book.titleLocal %></p><% } %>
         <p><%= book.description %></p>
         <dl class="dl dl-inline">
-          <dt>Format</dt><dd><%= book.buyUrl ? 'Kindle eBook, sold on Amazon' : isPrint ? 'Paperback, shipped by courier' : (locals.staticSite ? 'E-book (PDF), sent to you on WhatsApp or email' : 'E-book (PDF download)') %></dd>
+          <dt>Format</dt><dd><%= book.buyUrl ? `${book.formatLabel}, sold by ${book.store}` : isPrint ? 'Paperback, shipped by courier' : (locals.staticSite ? 'E-book (PDF), sent to you on WhatsApp or email' : 'E-book (PDF download)') %></dd>
           <% if (book.language) { %><dt>Language</dt><dd><%= book.language %></dd><% } %>
           <% if (!locals.staticSite) { %><dt>Price</dt><dd><%= rupees(book.price_paise) %> <%= isPrint ? 'per copy, delivery included' : '' %></dd><% } %>
           <% if (isPrint) { %><dt>Availability</dt><dd><%= book.stock > 0 ? 'In stock, ships in 3–5 working days' : 'Out of stock' %></dd><% } %>
@@ -26,10 +31,10 @@
 
   <% if (book.buyUrl) { %>
   <div class="side-card">
-    <h2>Buy the eBook</h2>
-    <p>This book is sold on Amazon as a Kindle eBook. You pay and download it there.</p>
-    <a class="btn btn-block" href="<%= book.buyUrl %>" target="_blank" rel="noopener">Buy on Amazon<span class="sr-only"> (opens Amazon)</span></a>
-    <p class="hint">Opens amazon.in in a new tab.</p>
+    <h2>Buy this book</h2>
+    <p><%= book.format === 'kindle' ? `This book is sold on ${book.store} as a Kindle eBook. You pay and download it there.` : `This book is sold by ${book.store}. You order and pay on their website, and they deliver it to you.` %></p>
+    <a class="btn btn-block" href="<%= book.buyUrl %>" target="_blank" rel="noopener">Buy on <%= book.store %><span class="sr-only"> (opens <%= book.store %>)</span></a>
+    <p class="hint">Opens <%= new URL(book.buyUrl).hostname.replace(/^www\./, '') %> in a new tab.</p>
   </div>
   <% } else if (locals.staticSite && locals.booksOnSale === false) { %>
   <div class="side-card maint">
