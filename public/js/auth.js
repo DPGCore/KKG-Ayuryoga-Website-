@@ -325,69 +325,11 @@
     });
   }
 
-  var admin = $('[data-auth="admin"]');
-  if (admin) requireUser('admin', admin, function (user) {
-    return loadProfile(user).then(function (p) {
-      if (!p.is_admin) { $('[data-loading]', admin).hidden = true; say(admin, 'This page is only for the site admin.', 'error'); return; }
-      return Promise.all([
-        sb.from('requests').select('*').order('created_at', { ascending: false }).limit(500),
-        sb.from('profiles').select('id, name, email, phone, phone_verified'),
-      ]).then(function (res) {
-        if (res[0].error) throw res[0].error;
-        var people = {}; (res[1].data || []).forEach(function (u) { people[u.id] = u; });
-        var rows = res[0].data || [], tbody = $('tbody', admin);
-        $('[data-empty]', admin).hidden = rows.length > 0;
-        rows.forEach(function (r) {
-          var u = people[r.user_id] || {}, d = r.details || {}, tr = document.createElement('tr');
-          cell(tr, r.id); cell(tr, when(r.created_at));
-          cell(tr, [u.name, u.phone ? pretty(u.phone) + (u.phone_verified ? ' ✓ verified' : ' (not verified)') : d.Phone, u.email].filter(Boolean).join(' · '));
-          cell(tr, (r.kind === 'booking' ? 'Booking: ' : 'Book: ') + r.item_title);
-          cell(tr, Object.keys(d).filter(function (k) { return k !== 'Name' && k !== 'Phone'; }).map(function (k) { return k + ': ' + d[k]; }).join(' · '));
-          cell(tr, rupees(r.amount_paise));
-          var td = cell(tr, ''), sel = document.createElement('select');
-          sel.setAttribute('aria-label', 'Status of request ' + r.id);
-          Object.keys(statusLabels).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = statusLabels[k]; o.selected = k === r.status; sel.appendChild(o); });
-          sel.addEventListener('change', function () {
-            sb.from('requests').update({ status: sel.value }).eq('id', r.id).then(function (x) {
-              say(admin, x.error ? friendly(x.error) : 'Request ' + r.id + ' marked ' + statusLabels[sel.value] + '.', x.error ? 'error' : 'success');
-            });
-          });
-          td.appendChild(sel); tbody.appendChild(tr);
-        });
-        // Clients: every account, with mobile status.
-        var ctbody = $('[data-clients] tbody', admin);
-        (res[1].data || []).forEach(function (u) {
-          var tr = document.createElement('tr');
-          cell(tr, u.name); cell(tr, u.email); cell(tr, pretty(u.phone));
-          var td = cell(tr, '');
-          function paint() {
-            td.textContent = '';
-            var span = document.createElement('span');
-            span.className = 'status ' + (u.phone_verified ? 'status-confirmed' : 'status-new');
-            span.textContent = u.phone_verified ? 'Verified' : 'Not verified';
-            td.appendChild(span);
-            if (!u.phone) return;
-            var btn = document.createElement('button');
-            btn.type = 'button'; btn.className = 'link-btn';
-            btn.textContent = u.phone_verified ? 'Undo' : 'Mark verified';
-            btn.setAttribute('aria-label', (u.phone_verified ? 'Mark not verified: ' : 'Mark verified: ') + (u.name || u.email));
-            btn.addEventListener('click', function () {
-              btn.disabled = true;
-              sb.rpc('set_phone_verified', { target: u.id, verified: !u.phone_verified }).then(function (x) {
-                if (x.error) { btn.disabled = false; return say(admin, friendly(x.error), 'error'); }
-                u.phone_verified = !u.phone_verified; paint();
-                say(admin, 'Mobile ' + pretty(u.phone) + (u.phone_verified ? ' marked verified.' : ' marked not verified.'), 'success');
-              });
-            });
-            td.appendChild(document.createTextNode(' ')); td.appendChild(btn);
-          }
-          paint();
-          ctbody.appendChild(tr);
-        });
-        ready(admin);
-      });
-    });
-  });
+  // Shared helpers for the admin dashboard (admin.js).
+  window.kkgAuth = {
+    sb: sb, say: say, friendly: friendly, pretty: pretty, rupees: rupees, statusLabels: statusLabels,
+    requireUser: requireUser, loadProfile: loadProfile, ready: ready, page: page, when: when,
+  };
 
   sb.auth.getSession().then(function (r) { paintNav(r.data.session); });
   sb.auth.onAuthStateChange(function (event, session) {

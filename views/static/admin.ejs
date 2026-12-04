@@ -1,22 +1,62 @@
 <%- include('../partials/top') %>
-<section class="wrap account" data-auth="admin">
-  <p class="notice" role="status" data-msg hidden></p>
-  <div data-loading><p class="muted">Loading…</p></div>
-  <div data-ready hidden>
-    <h1>Bookings & orders</h1>
-    <p class="muted">Every request made by a logged-in client. Change the status as you confirm, receive payment and finish each one.</p>
-    <div class="table-wrap"><table class="table">
-      <thead><tr><th scope="col">#</th><th scope="col">Received</th><th scope="col">Client</th><th scope="col">What</th><th scope="col">Details</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <p class="empty" data-empty hidden>No requests yet.</p>
+<section class="desk" data-auth="admin">
+  <div class="wrap">
+    <p class="notice" role="status" data-msg hidden></p>
+    <div data-loading class="desk-loading"><p class="muted">Opening the clinic desk…</p></div>
 
-    <h2>Clients</h2>
-    <p class="muted">When a client sends "please verify my mobile" on WhatsApp from the number on their account, press <strong>Mark verified</strong>.</p>
-    <div class="table-wrap" data-clients><table class="table">
-      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Mobile</th><th scope="col">Mobile status</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
+    <div data-ready hidden>
+      <header class="desk-head">
+        <div>
+          <h1>Clinic desk</h1>
+          <p class="desk-sub" data-today></p>
+          <p class="desk-total" data-month-total></p>
+        </div>
+        <button class="btn btn-ghost btn-small" type="button" data-refresh>Refresh</button>
+      </header>
+
+      <section class="agenda" aria-labelledby="agenda-h">
+        <h2 id="agenda-h">Coming up</h2>
+        <ol class="agenda-list" data-agenda></ol>
+        <p class="agenda-empty" data-agenda-empty hidden>No upcoming sessions. New bookings appear here by date and time.</p>
+      </section>
+
+      <div class="desk-tabs" role="tablist" aria-label="Admin sections">
+        <button class="desk-tab" type="button" role="tab" id="dt-req" aria-controls="dp-req" aria-selected="true" data-desk-tab>Requests <span data-count-req></span></button>
+        <button class="desk-tab" type="button" role="tab" id="dt-cli" aria-controls="dp-cli" aria-selected="false" data-desk-tab>Clients <span data-count-cli></span></button>
+      </div>
+
+      <section id="dp-req" role="tabpanel" aria-labelledby="dt-req" class="desk-panel">
+        <div class="desk-tools">
+          <div class="chips" role="group" aria-label="Filter by status" data-status-chips></div>
+          <div class="desk-search">
+            <label class="sr-only" for="req-kind">Type</label>
+            <select id="req-kind" data-kind-filter>
+              <option value="">Bookings and book orders</option>
+              <option value="booking">Bookings only</option>
+              <option value="order">Book orders only</option>
+            </select>
+            <label class="sr-only" for="req-q">Search requests</label>
+            <input id="req-q" type="search" placeholder="Search name, mobile, service…" data-req-search>
+          </div>
+        </div>
+        <ul class="req-list" data-requests></ul>
+        <p class="desk-empty" data-req-empty hidden></p>
+      </section>
+
+      <section id="dp-cli" role="tabpanel" aria-labelledby="dt-cli" class="desk-panel" hidden>
+        <div class="desk-tools">
+          <p class="desk-hint">When a client sends “please verify my mobile” on WhatsApp from the number on their account, press <strong>Mark verified</strong>.</p>
+          <div class="desk-search">
+            <label class="sr-only" for="cli-q">Search clients</label>
+            <input id="cli-q" type="search" placeholder="Search name, email, mobile…" data-cli-search>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="table cli-table">
+          <thead><tr><th scope="col">Client</th><th scope="col">Mobile</th><th scope="col">Requests</th><th scope="col">Paid</th><th scope="col">Joined</th><th scope="col"><span class="sr-only">Contact</span></th></tr></thead>
+          <tbody data-clients></tbody>
+        </table></div>
+      </section>
+    </div>
   </div>
 </section>
 <%- include('../partials/bottom') %>

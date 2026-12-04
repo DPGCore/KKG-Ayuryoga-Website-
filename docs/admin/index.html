@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Marcellus&family=Mukta:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="../css/style.css?v=2">
+  <link rel="stylesheet" href="../css/style.css?v=3">
   <link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
 </head>
 <body data-wa="918816009563" data-sb-url="https://knhmgrbfmnyiragviccv.supabase.co" data-sb-key="sb_publishable_UhBacT_h3VooiTISld4h-A_X5X0bqKz">
@@ -45,24 +45,64 @@
 <main id="main">
 
 
-<section class="wrap account" data-auth="admin">
-  <p class="notice" role="status" data-msg hidden></p>
-  <div data-loading><p class="muted">Loading…</p></div>
-  <div data-ready hidden>
-    <h1>Bookings & orders</h1>
-    <p class="muted">Every request made by a logged-in client. Change the status as you confirm, receive payment and finish each one.</p>
-    <div class="table-wrap"><table class="table">
-      <thead><tr><th scope="col">#</th><th scope="col">Received</th><th scope="col">Client</th><th scope="col">What</th><th scope="col">Details</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    <p class="empty" data-empty hidden>No requests yet.</p>
+<section class="desk" data-auth="admin">
+  <div class="wrap">
+    <p class="notice" role="status" data-msg hidden></p>
+    <div data-loading class="desk-loading"><p class="muted">Opening the clinic desk…</p></div>
 
-    <h2>Clients</h2>
-    <p class="muted">When a client sends "please verify my mobile" on WhatsApp from the number on their account, press <strong>Mark verified</strong>.</p>
-    <div class="table-wrap" data-clients><table class="table">
-      <thead><tr><th scope="col">Name</th><th scope="col">Email</th><th scope="col">Mobile</th><th scope="col">Mobile status</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
+    <div data-ready hidden>
+      <header class="desk-head">
+        <div>
+          <h1>Clinic desk</h1>
+          <p class="desk-sub" data-today></p>
+          <p class="desk-total" data-month-total></p>
+        </div>
+        <button class="btn btn-ghost btn-small" type="button" data-refresh>Refresh</button>
+      </header>
+
+      <section class="agenda" aria-labelledby="agenda-h">
+        <h2 id="agenda-h">Coming up</h2>
+        <ol class="agenda-list" data-agenda></ol>
+        <p class="agenda-empty" data-agenda-empty hidden>No upcoming sessions. New bookings appear here by date and time.</p>
+      </section>
+
+      <div class="desk-tabs" role="tablist" aria-label="Admin sections">
+        <button class="desk-tab" type="button" role="tab" id="dt-req" aria-controls="dp-req" aria-selected="true" data-desk-tab>Requests <span data-count-req></span></button>
+        <button class="desk-tab" type="button" role="tab" id="dt-cli" aria-controls="dp-cli" aria-selected="false" data-desk-tab>Clients <span data-count-cli></span></button>
+      </div>
+
+      <section id="dp-req" role="tabpanel" aria-labelledby="dt-req" class="desk-panel">
+        <div class="desk-tools">
+          <div class="chips" role="group" aria-label="Filter by status" data-status-chips></div>
+          <div class="desk-search">
+            <label class="sr-only" for="req-kind">Type</label>
+            <select id="req-kind" data-kind-filter>
+              <option value="">Bookings and book orders</option>
+              <option value="booking">Bookings only</option>
+              <option value="order">Book orders only</option>
+            </select>
+            <label class="sr-only" for="req-q">Search requests</label>
+            <input id="req-q" type="search" placeholder="Search name, mobile, service…" data-req-search>
+          </div>
+        </div>
+        <ul class="req-list" data-requests></ul>
+        <p class="desk-empty" data-req-empty hidden></p>
+      </section>
+
+      <section id="dp-cli" role="tabpanel" aria-labelledby="dt-cli" class="desk-panel" hidden>
+        <div class="desk-tools">
+          <p class="desk-hint">When a client sends “please verify my mobile” on WhatsApp from the number on their account, press <strong>Mark verified</strong>.</p>
+          <div class="desk-search">
+            <label class="sr-only" for="cli-q">Search clients</label>
+            <input id="cli-q" type="search" placeholder="Search name, email, mobile…" data-cli-search>
+          </div>
+        </div>
+        <div class="table-wrap"><table class="table cli-table">
+          <thead><tr><th scope="col">Client</th><th scope="col">Mobile</th><th scope="col">Requests</th><th scope="col">Paid</th><th scope="col">Joined</th><th scope="col"><span class="sr-only">Contact</span></th></tr></thead>
+          <tbody data-clients></tbody>
+        </table></div>
+      </section>
+    </div>
   </div>
 </section>
 </main>
@@ -87,13 +127,11 @@
     <p>Ayurvedic and yoga guidance complements, and does not replace, emergency or specialist medical care. © 2026 KKG AyurYoga</p>
   </div>
 </footer>
-<a class="wa-btn" href="https://wa.me/918816009563?text=Namaste%20Dr.%20Anup%20Lata%2C%20I%20would%20like%20to%20know%20more%20about%20" target="_blank" rel="noopener" aria-label="Chat on WhatsApp">
-  <svg viewBox="0 0 32 32" aria-hidden="true"><path fill="currentColor" d="M16 3C9 3 3.3 8.6 3.3 15.6c0 2.4.7 4.7 1.9 6.7L3 29l6.9-2.2c1.9 1 4 1.6 6.1 1.6 7 0 12.7-5.7 12.7-12.7S23 3 16 3zm0 23.1c-1.9 0-3.8-.5-5.4-1.5l-.4-.2-4.1 1.3 1.3-4-.3-.4c-1.1-1.7-1.7-3.7-1.7-5.7C5.4 9.8 10.2 5.1 16 5.1s10.6 4.7 10.6 10.5S21.8 26.1 16 26.1zm5.8-7.9c-.3-.2-1.9-.9-2.2-1-.3-.1-.5-.2-.7.2-.2.3-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.4-.5-2.6-1.6-1-.9-1.6-1.9-1.8-2.2-.2-.3 0-.5.1-.7l.5-.6c.2-.2.2-.4.3-.6.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6c-.2 0-.6.1-.9.4-.3.3-1.2 1.1-1.2 2.8s1.2 3.2 1.4 3.5c.2.2 2.4 3.6 5.7 5.1 2.8 1.1 3.4.9 4 .8.6-.1 1.9-.8 2.2-1.5.3-.7.3-1.4.2-1.5-.1-.2-.3-.3-.7-.4z"/></svg>
-  <span>WhatsApp</span>
-</a>
+
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
 <script src="../js/auth.js?v=3" defer></script>
+<script src="../js/admin.js?v=1" defer></script>
 
 <script src="../js/main.js?v=2" defer></script>
 </body>
