@@ -77,12 +77,14 @@ const profile = {
 };
 
 // Seeded once into the database on first start. Fees are in rupees here.
+// `modes` lists how a service can be held; without it: online video call or in person in Panipat.
 const services = [
   // Consultations
   { slug: 'ayurveda-consultation', category: 'consultation', title: 'Ayurveda consultation',
-    summary: 'Prakriti and vikriti assessment, nadi pariksha, diet and herbal guidance for your condition.',
-    details: 'A one-to-one consultation covering your health history, prakriti (constitution), current imbalance and lifestyle. You receive a written plan with diet (pathya–apathya), daily routine and, where appropriate, Ayurvedic medicines. Follow-up within 15 days is included.',
-    duration: '45 minutes', fee: 1000, sort: 1 },
+    summary: 'Prakriti and vikriti assessment, diet and herbal guidance for your condition, by text messages or voice call.',
+    details: 'A 15-minute one-to-one consultation on WhatsApp text messages or a voice call, covering your health history, prakriti (constitution), current imbalance and lifestyle. You receive a written plan with diet (pathya–apathya), daily routine and, where appropriate, Ayurvedic medicines. Follow-up within 15 days is included.',
+    duration: '15 minutes', fee: 1000, sort: 1,
+    modes: ['Text messages (WhatsApp chat)', 'Voice call'], where: 'WhatsApp text messages or a voice call' },
   { slug: 'yoga-consultation', category: 'consultation', title: 'Yoga therapy consultation',
     summary: 'A yoga plan for back pain, sciatica, stress, weight, PCOD, diabetes and other conditions.',
     details: 'We assess posture, breathing, mobility and your health goals, then build a practice of asana, pranayama and relaxation you can do at home. Suited to backache, sciatica, anxiety and lifestyle disorders.',

@@ -27,8 +27,7 @@
     </div>
     <label for="o-mode">How would you like to meet?</label>
     <select id="o-mode" name="Mode">
-      <option>Online (video call)</option>
-      <option>In person, Panipat</option>
+      <% (item.modes || ['Online (video call)', 'In person, Panipat']).forEach(m => { %><option><%= m %></option><% }) %>
     </select>
     <label for="o-notes">Your health concern or goal <span class="optional">(optional)</span></label>
     <textarea id="o-notes" name="Concern" rows="3" maxlength="1000"></textarea>

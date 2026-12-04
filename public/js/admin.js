@@ -36,6 +36,13 @@
     var hh = +t.slice(0, 2);
     return (hh % 12 || 12) + ':' + t.slice(3) + (hh < 12 ? ' am' : ' pm');
   }
+  function modeShort(m) {
+    if (!m) return '';
+    if (/text|chat/i.test(m)) return ', text chat';
+    if (/voice/i.test(m)) return ', voice call';
+    if (/video|online/i.test(m)) return ', video call';
+    return ', in clinic';
+  }
   function digits10(p) { return String(p || '').replace(/\D/g, '').slice(-10); }
   function waLink(phone, text) { return 'https://wa.me/91' + digits10(phone) + '?text=' + encodeURIComponent(text); }
 
@@ -90,7 +97,7 @@
           h('span', { class: 'ad-mon', text: p.mon }),
         ]),
         h('div', { class: 'agenda-body' }, [
-          h('p', { class: 'agenda-time', text: time12(d.Time) + (d.Mode ? (/online/i.test(d.Mode) ? ', video call' : ', in clinic') : '') }),
+          h('p', { class: 'agenda-time', text: time12(d.Time) + modeShort(d.Mode) }),
           h('p', { class: 'agenda-what', text: r.item_title }),
           h('p', { class: 'agenda-who', text: c.name }),
         ]),

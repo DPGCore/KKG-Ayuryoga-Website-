@@ -14,7 +14,7 @@
     <dl class="dl dl-inline">
       <dt>Duration</dt><dd><%= service.duration %></dd>
       <dt>Fee</dt><dd><%= rupees(service.fee_paise) %></dd>
-      <dt>Where</dt><dd>Online video call, or in person in Panipat</dd>
+      <dt>Where</dt><dd><%= service.where || 'Online video call, or in person in Panipat' %></dd>
     </dl>
     <% if (service.category === 'teaching') { %><p class="muted small">For classes, choose the date and time of your first class. Later classes are scheduled with you after payment.</p><% } %>
   </div>
