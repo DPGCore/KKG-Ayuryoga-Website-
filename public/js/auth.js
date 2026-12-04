@@ -112,7 +112,7 @@
   var profileCache = null;
   function loadProfile(user) {
     if (!profileCache) {
-      profileCache = sb.from('profiles').select('name, email, phone, phone_verified, is_admin').eq('id', user.id).maybeSingle()
+      profileCache = sb.from('profiles').select('name, email, phone, phone_verified, is_admin, created_at').eq('id', user.id).maybeSingle()
         .then(function (r) { return r.data || { name: (user.user_metadata || {}).name || '', email: user.email, phone: (user.user_metadata || {}).phone || '', phone_verified: false, is_admin: false }; });
     }
     return profileCache;
@@ -265,38 +265,93 @@
   function ready(root) { $('[data-loading]', root).hidden = true; $('[data-ready]', root).hidden = false; }
 
   var account = $('[data-auth="account"]');
+  function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+  function istToday() { return new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Kolkata' }); }
+  function dateTile(iso) {
+    var t = el('span', 'ac-tile');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(iso || '')) {
+      var d = new Date(iso + 'T00:00:00');
+      t.appendChild(el('span', 'ac-tile-m', d.toLocaleDateString('en-IN', { month: 'short' })));
+      t.appendChild(el('span', 'ac-tile-d', String(d.getDate())));
+      t.appendChild(el('span', 'ac-tile-w', d.toLocaleDateString('en-IN', { weekday: 'short' })));
+    } else t.appendChild(el('span', 'ac-tile-m', 'Date to fix'));
+    return t;
+  }
+  // A booking saved here was sent on WhatsApp; "new" means not yet marked otherwise.
+  var bookingStatus = { new: 'Sent on WhatsApp', confirmed: 'Confirmed', paid: 'Paid', completed: 'Completed', cancelled: 'Cancelled' };
+  function item(r, kind) {
+    var d = r.details || {}, li = el('li', 'ac-item');
+    li.appendChild(kind === 'order' ? el('span', 'ac-tile ac-tile-book', 'Book') : dateTile(d.Date));
+    var text = el('div', 'ac-item-text');
+    text.appendChild(el('p', 'ac-item-title', r.item_title));
+    var meta = el('p', 'ac-item-meta');
+    if (kind === 'booking') {
+      [niceTime(d.Time), d.Mode, rupees(r.amount_paise)].filter(Boolean).forEach(function (t) { meta.appendChild(el('span', '', t)); });
+    } else {
+      [d.Copies ? 'Paperback, ' + d.Copies + (d.Copies === '1' ? ' copy' : ' copies') : 'E-book', rupees(r.amount_paise), 'Ordered ' + niceDate(String(r.created_at).slice(0, 10))]
+        .forEach(function (t) { meta.appendChild(el('span', '', t)); });
+    }
+    text.appendChild(meta); li.appendChild(text);
+    var s = el('span', 'status status-' + r.status, (kind === 'booking' ? bookingStatus : statusLabels)[r.status] || r.status);
+    li.appendChild(s);
+    return li;
+  }
   if (account) requireUser('account', account, function (user) {
     return Promise.all([loadProfile(user), sb.from('requests').select('*').order('created_at', { ascending: false })]).then(function (res) {
       var p = res[0], rows = (res[1].data || []);
       if (res[1].error) throw res[1].error;
-      $('[data-first-name]', account).textContent = (p.name || 'friend').split(' ')[0];
+      var name = (p.name || '').trim();
+      $('[data-first-name]', account).textContent = name.split(' ')[0] || 'friend';
+      $('[data-initials]', account).textContent = (name || user.email).split(/\s+/).slice(0, 2).map(function (w) { return w[0]; }).join('').toUpperCase();
       $('[data-contact]', account).textContent = user.email;
+      var ph = $('[data-phone-line]', account); ph.hidden = !p.phone; ph.textContent = pretty(p.phone);
+      var since = $('[data-since]', account), joined = p.created_at || user.created_at;
+      since.hidden = !joined;
+      if (joined) since.textContent = 'Member since ' + new Date(joined).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
       $('[data-auth-admin]', account).hidden = !p.is_admin;
       var form = $('[data-profile]', account);
       form.elements.name.value = p.name || '';
       form.elements.phone.value = p.phone ? pretty(p.phone).replace('+91 ', '') : '';
-      ['booking', 'order'].forEach(function (kind) {
-        var list = rows.filter(function (r) { return r.kind === kind; });
-        $('[data-empty="' + kind + '"]', account).hidden = list.length > 0;
-        $('[data-table="' + kind + '"]', account).hidden = list.length === 0;
-        var section = $('[data-section="' + kind + '"]', account);
-        if (section) section.hidden = list.length === 0;
-        $('[data-table="' + kind + '"] tbody', account).textContent = '';
-        var tbody = $('[data-table="' + kind + '"] tbody', account);
-        list.forEach(function (r) {
-          var d = r.details || {}, tr = document.createElement('tr');
-          cell(tr, r.id); cell(tr, r.item_title);
-          if (kind === 'booking') { cell(tr, [niceDate(d.Date), niceTime(d.Time)].filter(Boolean).join(', ')); cell(tr, d.Mode || ''); }
-          else cell(tr, d.Copies ? 'Paperback' : 'E-book');
-          cell(tr, rupees(r.amount_paise)); statusCell(tr, r.status);
-          tbody.appendChild(tr);
-        });
+      $('[data-email]', form).value = user.email;
+
+      var today = istToday();
+      var bookings = rows.filter(function (r) { return r.kind === 'booking'; });
+      var isUpcoming = function (r) { var d = (r.details || {}).Date; return r.status !== 'cancelled' && r.status !== 'completed' && (!/^\d{4}-\d{2}-\d{2}$/.test(d || '') || d >= today); };
+      var key = function (r) { var d = r.details || {}; return (d.Date || '9999') + ' ' + (d.Time || ''); };
+      var upcoming = bookings.filter(isUpcoming).sort(function (a, b) { return key(a) < key(b) ? -1 : 1; });
+      var past = bookings.filter(function (r) { return !isUpcoming(r); }).sort(function (a, b) { return key(a) < key(b) ? 1 : -1; });
+      $('[data-empty="booking"]', account).hidden = bookings.length > 0;
+      [['upcoming', upcoming], ['past', past]].forEach(function (g) {
+        $('[data-group="' + g[0] + '"]', account).hidden = g[1].length === 0;
+        var ul = $('[data-list="' + g[0] + '"]', account); ul.textContent = '';
+        g[1].forEach(function (r) { ul.appendChild(item(r, 'booking')); });
       });
+
+      var next = upcoming.filter(function (r) { return /^\d{4}-\d{2}-\d{2}$/.test((r.details || {}).Date || ''); })[0];
+      var nb = $('[data-next]', account); nb.hidden = !next;
+      if (next) {
+        var nd = next.details || {};
+        var tile = $('[data-next-date]', account); tile.textContent = ''; tile.appendChild(dateTile(nd.Date));
+        $('[data-next-title]', account).textContent = next.item_title;
+        var long = new Date(nd.Date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'long', day: 'numeric', month: 'long' });
+        $('[data-next-when]', account).textContent = [nd.Date === today ? 'Today, ' + long : long, niceTime(nd.Time), nd.Mode].filter(Boolean).join(', ');
+        $('[data-next-wa]', account).href = 'https://wa.me/' + body.getAttribute('data-wa') + '?text=' + encodeURIComponent(
+          'Namaste Dr. Anup Lata, this is ' + (name || user.email) + '. About my booking (#' + next.id + '): ' + next.item_title + ' on ' + niceDate(nd.Date) + (nd.Time ? ' at ' + niceTime(nd.Time) : '') + '.');
+      }
+
+      var orders = rows.filter(function (r) { return r.kind === 'order'; });
+      $('[data-section="order"]', account).hidden = orders.length === 0;
+      var ol = $('[data-list="order"]', account); ol.textContent = '';
+      orders.forEach(function (r) { ol.appendChild(item(r, 'order')); });
       ready(account);
     });
   });
   if (account) {
     $('[data-logout]', account).addEventListener('click', function () { sb.auth.signOut().then(function () { location.href = home; }); });
+    $('[data-show-pass]', account).addEventListener('click', function (e) {
+      var b = e.currentTarget, input = $('#p-pass', account), show = input.type === 'password';
+      input.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show));
+    });
     $('[data-profile]', account).addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target;
       if (!smsOtp && !validPhone(f.elements.phone.value)) return say(account, 'Enter a valid 10-digit Indian mobile number.', 'error');
@@ -314,6 +369,7 @@
         return loadProfile(me);
       }).then(function (p) {
         $('[data-first-name]', account).textContent = f.elements.name.value.trim().split(' ')[0];
+        var ph = $('[data-phone-line]', account); ph.hidden = !p.phone; ph.textContent = pretty(p.phone);
         say(account, 'Your details are saved.', 'success');
       }).catch(function (err) { say(account, friendly(err), 'error'); }).then(function () { busy(f, false); });
     });

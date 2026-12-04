@@ -1,51 +1,104 @@
 <%- include('../partials/top') %>
-<section class="wrap account" data-auth="account">
-  <p class="notice" role="status" data-msg hidden></p>
-  <div data-loading><p class="muted">Loading your account…</p></div>
+<% const wa = profile.phone.replace(/\D/g, ''); %>
+<div class="ac" data-auth="account">
+  <div class="wrap ac-loading" data-loading><p class="muted">Loading your account…</p></div>
   <div data-ready hidden>
-    <div class="account-head">
-      <div>
-        <h1>Namaste, <span data-first-name></span></h1>
-        <p class="muted" data-contact></p>
+    <section class="ac-head">
+      <div class="wrap ac-head-row">
+        <div class="ac-id">
+          <span class="ac-avatar" data-initials aria-hidden="true"></span>
+          <div>
+            <h1>Namaste, <span data-first-name></span></h1>
+            <ul class="ac-meta">
+              <li data-contact></li>
+              <li data-phone-line hidden></li>
+              <li data-since hidden></li>
+            </ul>
+          </div>
+        </div>
+        <div class="ac-head-btns">
+          <a class="btn btn-light" href="/admin" data-auth-admin hidden>Open admin</a>
+          <button class="btn btn-outline-light" type="button" data-logout>Log out</button>
+        </div>
       </div>
-      <div class="actions">
-        <a class="btn btn-ghost" href="/admin" data-auth-admin hidden>Admin</a>
-        <button class="btn btn-ghost" type="button" data-logout>Log out</button>
+    </section>
+
+    <div class="wrap ac-body">
+      <p class="notice" role="status" data-msg hidden></p>
+      <div class="ac-grid">
+        <div class="ac-main">
+          <section class="ac-next" data-next hidden aria-labelledby="next-h">
+            <div class="ac-next-date" data-next-date aria-hidden="true"></div>
+            <div class="ac-next-text">
+              <h2 id="next-h">Your next session</h2>
+              <p class="ac-next-title" data-next-title></p>
+              <p class="ac-next-when" data-next-when></p>
+              <a class="btn btn-light" data-next-wa target="_blank" rel="noopener">Message about this session</a>
+            </div>
+          </section>
+
+          <section class="ac-sec" aria-labelledby="bookings-h">
+            <div class="ac-sec-head">
+              <h2 id="bookings-h">My bookings</h2>
+              <a class="text-link" href="/services">Book a session</a>
+            </div>
+            <div class="ac-empty" data-empty="booking" hidden>
+              <h3>No bookings yet</h3>
+              <p>Choose a service, pick a date and time, and send the booking to Dr. Anup Lata on WhatsApp. It will be listed here.</p>
+              <a class="btn" href="/services">Choose a service</a>
+            </div>
+            <div data-group="upcoming" hidden>
+              <h3 class="ac-group">Upcoming</h3>
+              <ul class="ac-list" data-list="upcoming"></ul>
+            </div>
+            <div data-group="past" hidden>
+              <h3 class="ac-group">Past</h3>
+              <ul class="ac-list ac-list-past" data-list="past"></ul>
+            </div>
+            <p class="ac-note">Bookings are confirmed by Dr. Anup Lata on WhatsApp. To change or cancel a session, send her a message.</p>
+          </section>
+
+          <section class="ac-sec" data-section="order" hidden aria-labelledby="orders-h">
+            <div class="ac-sec-head">
+              <h2 id="orders-h">My book orders</h2>
+              <a class="text-link" href="/books">See all books</a>
+            </div>
+            <ul class="ac-list" data-list="order"></ul>
+          </section>
+        </div>
+
+        <aside class="ac-side">
+          <section class="ac-card ac-help" aria-labelledby="help-h">
+            <h2 id="help-h">Need help?</h2>
+            <p>Questions about a booking, fees or payment? Send a message and Dr. Anup Lata will reply.</p>
+            <a class="btn" href="https://wa.me/<%= wa %>" target="_blank" rel="noopener">WhatsApp <%= profile.phone %></a>
+            <a class="text-link" href="tel:+<%= wa %>">Or call <%= profile.phone %></a>
+          </section>
+
+          <form class="ac-card form" data-profile>
+            <h2>My details</h2>
+            <label for="p-name">Full name</label>
+            <input id="p-name" name="name" autocomplete="name" maxlength="100" required>
+            <label for="p-phone">Mobile number</label>
+            <input id="p-phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required>
+            <label for="p-email">Email</label>
+            <input id="p-email" type="email" data-email readonly aria-describedby="p-email-hint">
+            <p class="hint" id="p-email-hint">To change your email, contact us on WhatsApp.</p>
+            <button class="btn" type="submit">Save details</button>
+          </form>
+
+          <form class="ac-card form" data-password>
+            <h2>Change password</h2>
+            <label for="p-pass">New password <span class="optional">(at least 8 characters)</span></label>
+            <div class="ac-pass">
+              <input id="p-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
+              <button class="ac-show" type="button" data-show-pass aria-controls="p-pass" aria-pressed="false">Show</button>
+            </div>
+            <button class="btn" type="submit">Change password</button>
+          </form>
+        </aside>
       </div>
-    </div>
-
-    <h2>My bookings</h2>
-    <p class="empty" data-empty="booking">No bookings yet. <a href="/services">Choose a service</a> to book your first session.</p>
-    <div class="table-wrap" data-table="booking" hidden><table class="table">
-      <thead><tr><th scope="col">#</th><th scope="col">Service</th><th scope="col">Date & time</th><th scope="col">Mode</th><th scope="col">Fee</th><th scope="col">Status</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-
-    <div data-section="order" hidden>
-    <h2>My book orders</h2>
-    <p class="empty" data-empty="order">No orders yet. <a href="/books">Browse the books</a>.</p>
-    <div class="table-wrap" data-table="order" hidden><table class="table">
-      <thead><tr><th scope="col">#</th><th scope="col">Book</th><th scope="col">Format</th><th scope="col">Amount</th><th scope="col">Status</th></tr></thead>
-      <tbody></tbody>
-    </table></div>
-    </div>
-
-    <div class="prose-grid">
-      <form class="form card-form" data-profile>
-        <h2>My details</h2>
-        <label for="p-name">Full name</label>
-        <input id="p-name" name="name" autocomplete="name" maxlength="100" required>
-        <label for="p-phone">Mobile number</label>
-        <input id="p-phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required>
-        <button class="btn" type="submit">Save details</button>
-      </form>
-      <form class="form card-form" data-password>
-        <h2>Change password</h2>
-        <label for="p-pass">New password <span class="optional">(at least 8 characters)</span></label>
-        <input id="p-pass" name="password" type="password" autocomplete="new-password" minlength="8" required>
-        <button class="btn" type="submit">Change password</button>
-      </form>
     </div>
   </div>
-</section>
+</div>
 <%- include('../partials/bottom') %>
