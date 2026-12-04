@@ -47,7 +47,29 @@
         </table>
       </div>
       <p class="desk-empty ad-empty" data-cli-empty hidden></p>
+
+      <section class="ad-removed" aria-labelledby="removed-h" data-removed-sec hidden>
+        <h2 id="removed-h">Deleted accounts</h2>
+        <p class="muted">These people cannot sign up again with the same email or mobile number until the date shown. After that date they can sign up normally.</p>
+        <div class="ad-table-wrap">
+          <table class="ad-table ad-table-removed">
+            <thead><tr><th scope="col">Name</th><th scope="col">Mobile</th><th scope="col">Deleted on</th><th scope="col">Can sign up from</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead>
+            <tbody data-removed></tbody>
+          </table>
+        </div>
+      </section>
     </div>
+
+    <dialog class="ad-dialog" data-dialog aria-labelledby="dlg-h">
+      <form method="dialog">
+        <h2 id="dlg-h" data-dlg-title></h2>
+        <div data-dlg-body></div>
+        <div class="ad-dialog-btns">
+          <button class="btn btn-ghost" value="cancel" type="submit">Cancel</button>
+          <button class="btn" value="ok" type="submit" data-dlg-ok></button>
+        </div>
+      </form>
+    </dialog>
   </div>
 </section>
 <%- include('../partials/bottom') %>

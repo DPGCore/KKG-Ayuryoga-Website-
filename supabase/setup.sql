@@ -122,3 +122,76 @@ revoke execute on function public.set_phone_verified(uuid, boolean) from public,
 revoke execute on function public.update_my_phone(text) from public, anon;
 grant execute on function public.set_phone_verified(uuid, boolean) to authenticated;
 grant execute on function public.update_my_phone(text) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Owners can delete a client's account. The deleted client's email and mobile
+-- number cannot be used to sign up again for one year.
+create table if not exists public.signup_blocks (
+  id bigserial primary key,
+  email text,
+  phone10 text,
+  name text,
+  removed_at timestamptz not null default now(),
+  blocked_until timestamptz not null,
+  removed_by uuid
+);
+create index if not exists signup_blocks_email_idx on public.signup_blocks (email);
+create index if not exists signup_blocks_phone_idx on public.signup_blocks (phone10);
+alter table public.signup_blocks enable row level security;
+drop policy if exists "admin reads signup blocks" on public.signup_blocks;
+create policy "admin reads signup blocks" on public.signup_blocks for select to authenticated using (public.is_admin());
+drop policy if exists "admin removes signup blocks" on public.signup_blocks;
+create policy "admin removes signup blocks" on public.signup_blocks for delete to authenticated using (public.is_admin());
+revoke all on public.signup_blocks from anon, authenticated;
+grant select, delete on public.signup_blocks to authenticated;
+
+create or replace function public.phone_last10(p text) returns text
+  language sql immutable set search_path = public
+as $$ select nullif(right(regexp_replace(coalesce(p, ''), '\D', '', 'g'), 10), '') $$;
+
+-- When may this email / mobile sign up again? Null = now.
+create or replace function public.signup_blocked_until(p_email text, p_phone text default null) returns timestamptz
+  language sql stable security definer set search_path = public
+as $$
+  select max(blocked_until) from public.signup_blocks
+  where blocked_until > now()
+    and ((p_email is not null and email = lower(trim(p_email)))
+      or (length(public.phone_last10(p_phone)) = 10 and phone10 = public.phone_last10(p_phone)))
+$$;
+revoke execute on function public.signup_blocked_until(text, text) from public;
+grant execute on function public.signup_blocked_until(text, text) to anon, authenticated;
+
+create or replace function public.block_removed_signup() returns trigger
+  language plpgsql security definer set search_path = public
+as $$
+declare until timestamptz;
+begin
+  until := public.signup_blocked_until(new.email, coalesce(new.raw_user_meta_data->>'phone', new.phone));
+  if until is not null then
+    raise exception 'signup_blocked_until %', to_char(until at time zone 'Asia/Kolkata', 'YYYY-MM-DD');
+  end if;
+  return new;
+end $$;
+drop trigger if exists on_auth_user_block_removed on auth.users;
+create trigger on_auth_user_block_removed before insert on auth.users
+  for each row execute function public.block_removed_signup();
+
+-- Owner deletes a client: account, profile and saved bookings go; email and mobile are blocked for one year.
+create or replace function public.admin_delete_client(target uuid) returns timestamptz
+  language plpgsql security definer set search_path = public
+as $$
+declare rec public.profiles%rowtype; em text; until timestamptz := now() + interval '1 year';
+begin
+  if not public.is_admin() then raise exception 'Only owners can delete accounts.'; end if;
+  if target = auth.uid() then raise exception 'You cannot delete your own account here.'; end if;
+  select * into rec from public.profiles where id = target;
+  if found and rec.is_admin then raise exception 'Owner accounts cannot be deleted.'; end if;
+  select email into em from auth.users where id = target;
+  if em is null and not found then raise exception 'This client no longer exists.'; end if;
+  insert into public.signup_blocks (email, phone10, name, blocked_until, removed_by)
+    values (lower(em), public.phone_last10(rec.phone), rec.name, until, auth.uid());
+  delete from auth.users where id = target;
+  return until;
+end $$;
+revoke execute on function public.admin_delete_client(uuid) from public, anon;
+grant execute on function public.admin_delete_client(uuid) to authenticated;

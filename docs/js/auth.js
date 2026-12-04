@@ -49,6 +49,9 @@
     if (/signups not allowed|user not found/i.test(m)) return 'This mobile is not verified on any account. Log in with email, then verify your mobile in My account.';
     if (/phone.*(exists|already|registered)/i.test(m)) return 'This mobile number is already used by another account.';
     if (/only request this after (\d+)/i.test(m)) return 'Please wait ' + m.match(/after (\d+)/i)[1] + ' seconds before asking for another code.';
+    var blocked = /signup_blocked_until (\d{4}-\d{2}-\d{2})/.exec(m);
+    if (blocked) return 'An account with this email or mobile number was deleted. You can sign up again from ' + new Date(blocked[1] + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' }) + '. For help, contact us on WhatsApp.';
+    if (/database error saving new user/i.test(m)) return 'This account could not be created. If it was deleted in the last year, you can sign up again one year after it was deleted. For help, contact us on WhatsApp.';
     if (/failed to fetch|network/i.test(m)) return 'No connection to the server. Check your internet and try again.';
     return m;
   }
@@ -145,10 +148,13 @@
     var f = signup.elements;
     if (!validPhone(f.phone.value)) return say(signup, 'Enter a valid 10-digit Indian mobile number.', 'error');
     busy(signup, true);
-    sb.auth.signUp({
+    // A deleted account's email and mobile can sign up again only one year after deletion.
+    sb.rpc('signup_blocked_until', { p_email: f.email.value.trim(), p_phone: e164(f.phone.value) }).then(function (b) {
+      if (b && !b.error && b.data) throw new Error('signup_blocked_until ' + new Date(new Date(b.data).getTime() + 330 * 60000).toISOString().slice(0, 10));
+    }).then(function () { return sb.auth.signUp({
       email: f.email.value.trim(), password: f.password.value,
       options: { data: { name: f.name.value.trim(), phone: e164(f.phone.value) }, emailRedirectTo: page('account') },
-    }).then(function (r) {
+    }); }).then(function (r) {
       if (r.error) throw r.error;
       if (r.data.session) { location.href = smsOtp ? page('verify-phone') + '?new=1' : page('account'); return; }
       if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {
