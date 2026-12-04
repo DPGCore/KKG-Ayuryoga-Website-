@@ -34,13 +34,7 @@
         <label for="p-name">Full name</label>
         <input id="p-name" name="name" autocomplete="name" maxlength="100" required>
         <label for="p-phone">Mobile number</label>
-        <input id="p-phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required<%= locals.smsOtp ? ' readonly' : '' %>>
-        <p class="field-static">
-          <span class="status status-confirmed" data-phone-ok hidden>Verified</span>
-          <span class="status status-new" data-phone-no hidden>Not verified</span>
-          <% if (locals.smsOtp) { %><a href="/verify-phone" data-phone-link>Verify</a>
-          <% } else { %><a href="#" data-wa-verify target="_blank" rel="noopener" hidden>Verify on WhatsApp</a><% } %>
-        </p>
+        <input id="p-phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required>
         <button class="btn" type="submit">Save details</button>
       </form>
       <form class="form card-form" data-password>

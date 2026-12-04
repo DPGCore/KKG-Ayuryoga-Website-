@@ -250,21 +250,6 @@
   }
   function ready(root) { $('[data-loading]', root).hidden = true; $('[data-ready]', root).hidden = false; }
 
-  // Mobile status on My account. Without SMS OTP: verify by sending a WhatsApp message to the clinic.
-  function paintPhone(p, user) {
-    var ok = !!p.phone_verified;
-    $('[data-phone-ok]', account).hidden = !ok;
-    $('[data-phone-no]', account).hidden = ok || !p.phone;
-    var link = $('[data-phone-link]', account);
-    if (link) link.textContent = ok ? 'Change' : 'Verify now';
-    var wa = $('[data-wa-verify]', account);
-    if (wa) {
-      wa.hidden = ok || !p.phone;
-      wa.href = 'https://wa.me/' + body.getAttribute('data-wa') + '?text=' + encodeURIComponent(
-        'Namaste, please verify my mobile number for my KKG AyurYoga account.\nName: ' + (p.name || '') + '\nEmail: ' + user.email + '\nMobile: ' + pretty(p.phone));
-    }
-  }
-
   var account = $('[data-auth="account"]');
   if (account) requireUser('account', account, function (user) {
     return Promise.all([loadProfile(user), sb.from('requests').select('*').order('created_at', { ascending: false })]).then(function (res) {
@@ -276,7 +261,6 @@
       var form = $('[data-profile]', account);
       form.elements.name.value = p.name || '';
       form.elements.phone.value = p.phone ? pretty(p.phone).replace('+91 ', '') : '';
-      paintPhone(p, user);
       ['booking', 'order'].forEach(function (kind) {
         var list = rows.filter(function (r) { return r.kind === kind; });
         $('[data-empty="' + kind + '"]', account).hidden = list.length > 0;
@@ -312,7 +296,6 @@
         profileCache = null;
         return loadProfile(me);
       }).then(function (p) {
-        paintPhone(p, me);
         $('[data-first-name]', account).textContent = f.elements.name.value.trim().split(' ')[0];
         say(account, 'Your details are saved.', 'success');
       }).catch(function (err) { say(account, friendly(err), 'error'); }).then(function () { busy(f, false); });

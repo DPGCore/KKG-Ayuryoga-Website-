@@ -45,7 +45,7 @@
 
   function clientOf(r) {
     var u = state.people[r.user_id] || {}, d = r.details || {};
-    return { id: u.id, name: u.name || d.Name || 'Client', email: u.email || '', phone: u.phone || d.Phone || '', verified: !!u.phone_verified };
+    return { id: u.id, name: u.name || d.Name || 'Client', email: u.email || '', phone: u.phone || d.Phone || '' };
   }
 
   function message(r, c) {
@@ -145,7 +145,7 @@
       var li = h('li', { class: 'req req-' + r.status }, [
         h('div', { class: 'req-client' }, [
           h('p', { class: 'req-name', text: c.name }),
-          c.phone ? h('p', { class: 'req-phone' }, [h('a', { href: 'tel:+91' + digits10(c.phone), text: A.pretty(c.phone) }), ' ', h('span', { class: 'tag ' + (c.verified ? 'tag-ok' : 'tag-warn'), text: c.verified ? 'Verified' : 'Not verified' })]) : null,
+          c.phone ? h('p', { class: 'req-phone' }, [h('a', { href: 'tel:+91' + digits10(c.phone), text: A.pretty(c.phone) })]) : null,
           c.email ? h('p', { class: 'req-email', text: c.email }) : null,
         ]),
         h('div', { class: 'req-what' }, [
@@ -188,24 +188,9 @@
     }).forEach(function (u) {
       var mine = state.requests.filter(function (r) { return r.user_id === u.id; });
       var paid = mine.filter(function (r) { return PAID[r.status]; }).reduce(function (s, r) { return s + r.amount_paise; }, 0);
-      var status = h('td', {}, []);
-      function paintStatus() {
-        status.textContent = '';
-        if (!u.phone) { status.appendChild(h('span', { class: 'muted', text: 'No mobile' })); return; }
-        status.appendChild(h('span', { class: 'cli-phone' }, [h('a', { href: 'tel:+91' + digits10(u.phone), text: A.pretty(u.phone) })]));
-        status.appendChild(h('span', { class: 'tag ' + (u.phone_verified ? 'tag-ok' : 'tag-warn'), text: u.phone_verified ? 'Verified' : 'Not verified' }));
-        var btn = h('button', { type: 'button', class: 'link-btn', text: u.phone_verified ? 'Undo' : 'Mark verified', 'aria-label': (u.phone_verified ? 'Mark not verified: ' : 'Mark verified: ') + (u.name || u.email) });
-        btn.addEventListener('click', function () {
-          btn.disabled = true;
-          sb.rpc('set_phone_verified', { target: u.id, verified: !u.phone_verified }).then(function (x) {
-            if (x.error) { btn.disabled = false; return A.say(root, A.friendly(x.error), 'error'); }
-            u.phone_verified = !u.phone_verified; paintStatus(); paintRequests();
-            A.say(root, 'Mobile ' + A.pretty(u.phone) + (u.phone_verified ? ' marked verified.' : ' marked not verified.'), 'success');
-          });
-        });
-        status.appendChild(btn);
-      }
-      paintStatus();
+      var status = u.phone
+        ? h('td', {}, [h('a', { href: 'tel:+91' + digits10(u.phone), text: A.pretty(u.phone) })])
+        : h('td', {}, [h('span', { class: 'muted', text: 'No mobile' })]);
       tbody.appendChild(h('tr', {}, [
         h('td', {}, [h('p', { class: 'cli-name' }, [u.name || 'No name', u.is_admin ? h('span', { class: 'tag tag-owner', text: 'Owner' }) : null]), h('p', { class: 'cli-email', text: u.email || '' })]),
         status,
@@ -231,7 +216,7 @@
   function load() {
     return Promise.all([
       sb.from('requests').select('*').order('created_at', { ascending: false }).limit(1000),
-      sb.from('profiles').select('id, name, email, phone, phone_verified, is_admin, created_at').order('created_at', { ascending: false }),
+      sb.from('profiles').select('id, name, email, phone, is_admin, created_at').order('created_at', { ascending: false }),
     ]).then(function (res) {
       if (res[0].error) throw res[0].error;
       if (res[1].error) throw res[1].error;
