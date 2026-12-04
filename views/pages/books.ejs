@@ -3,12 +3,12 @@
 <section class="page-head">
   <div class="wrap">
     <h1>Books</h1>
-    <p class="lead">Textbooks and practical books on Ayurveda, Swasthavritta and yoga for BAMS students and readers. Sold as e-books (PDF) to read on your phone, tablet or computer.</p>
+    <p class="lead">Books written by <%= profile.name %>. They are sold on Amazon as Kindle eBooks: tap “Buy on Amazon” to get your copy.</p>
   </div>
 </section>
 
 <section class="wrap">
-  <% if (locals.booksOnSale === false) { %>
+  <% if (locals.booksOnSale === false && books.some(b => !b.buyUrl)) { %>
     <p class="notice notice-info" role="status">E-book sales are under maintenance. You can browse the books, but buying is paused for now.</p>
   <% } %>
   <% if (books.length) { %>

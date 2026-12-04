@@ -133,7 +133,9 @@ test('another user cannot see my payment', async () => {
 
 test('buying a print book, stock decreases, admin can ship', async () => {
   // The site sells e-books only; the server still supports paperbacks, so test that with one.
-  await require('../src/db').run("UPDATE books SET format = 'print' WHERE slug = 'activity-book-swasthavritta'");
+  await require('../src/db').run(`INSERT INTO books (slug, title, publisher, language, format, description, price_paise, stock)
+    VALUES ('activity-book-swasthavritta', 'Activity Book of Swasthavritta', 'Test', 'English', 'print', 'Test book', 30000, 25)
+    ON CONFLICT (slug) DO NOTHING`);
   const c = client();
   await c.post('/login', { email: user.email, password: 'newpass456' });
   let r = await c.post('/books/activity-book-swasthavritta/buy', { qty: 2, name: 'Asha', phone: '9876543210', address: '12 Model Town', city: 'Panipat', state: 'Haryana', pincode: '12345' }, '/books/activity-book-swasthavritta');

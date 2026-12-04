@@ -15,7 +15,7 @@
       <div>
         <p><%= book.description %></p>
         <dl class="dl dl-inline">
-          <dt>Format</dt><dd><%= isPrint ? 'Paperback, shipped by courier' : (locals.staticSite ? 'E-book (PDF), sent to you on WhatsApp or email' : 'E-book (PDF download)') %></dd>
+          <dt>Format</dt><dd><%= book.buyUrl ? 'Kindle eBook, sold on Amazon' : isPrint ? 'Paperback, shipped by courier' : (locals.staticSite ? 'E-book (PDF), sent to you on WhatsApp or email' : 'E-book (PDF download)') %></dd>
           <% if (book.language) { %><dt>Language</dt><dd><%= book.language %></dd><% } %>
           <% if (!locals.staticSite) { %><dt>Price</dt><dd><%= rupees(book.price_paise) %> <%= isPrint ? 'per copy, delivery included' : '' %></dd><% } %>
           <% if (isPrint) { %><dt>Availability</dt><dd><%= book.stock > 0 ? 'In stock, ships in 3–5 working days' : 'Out of stock' %></dd><% } %>
@@ -24,7 +24,14 @@
     </div>
   </div>
 
-  <% if (locals.staticSite && locals.booksOnSale === false) { %>
+  <% if (book.buyUrl) { %>
+  <div class="side-card">
+    <h2>Buy the eBook</h2>
+    <p>This book is sold on Amazon as a Kindle eBook. You pay and download it there.</p>
+    <a class="btn btn-block" href="<%= book.buyUrl %>" target="_blank" rel="noopener">Buy on Amazon<span class="sr-only"> (opens Amazon)</span></a>
+    <p class="hint">Opens amazon.in in a new tab.</p>
+  </div>
+  <% } else if (locals.staticSite && locals.booksOnSale === false) { %>
   <div class="side-card maint">
     <h2>Under maintenance</h2>
     <p>E-book sales are paused while we update the store. This book can't be bought right now.</p>

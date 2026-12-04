@@ -228,7 +228,7 @@ async function init() {
       }
     }
     if (!(await t.get('SELECT 1 FROM books LIMIT 1'))) {
-      for (const b of content.books) {
+      for (const b of content.books.filter((x) => x.price)) {
         await t.run(`INSERT INTO books (slug, title, publisher, year, language, format, description, price_paise, stock)
           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`, b.slug, b.title, b.publisher, b.year || null, b.language, b.format, b.description, b.price * 100, b.stock);
       }

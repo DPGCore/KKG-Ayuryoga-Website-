@@ -5,6 +5,11 @@
   </a>
   <h3><a href="/books/<%= b.slug %>"><%= b.title %></a></h3>
   <p class="book-pub"><%= b.publisher %><%= b.year ? `, ${b.year}` : '' %></p>
+  <% if (b.buyUrl) { %>
+  <p class="book-price"><span>Kindle eBook</span></p>
+  <p class="book-buy"><a class="btn btn-small" href="<%= b.buyUrl %>" target="_blank" rel="noopener">Buy on Amazon<span class="sr-only"> (opens Amazon)</span></a></p>
+  <% } else { %>
   <p class="book-price"><% if (!locals.staticSite) { %><%= rupees(b.price_paise) %> <% } %><span><%= b.format === 'ebook' ? 'E-book' : 'Paperback' %></span></p>
   <% if (locals.booksOnSale === false) { %><p class="book-unavailable">Currently unavailable</p><% } %>
+  <% } %>
 </article>

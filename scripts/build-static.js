@@ -24,7 +24,7 @@ const supabase = sbUrl && sbKey ? { url: sbUrl, key: sbKey, smsOtp } : null;
 const booksOnSale = config.booksOnSale !== false;
 
 const services = rawServices.map((s, i) => ({ id: i + 1, active: true, fee_paise: s.fee * 100, ...s }));
-const books = rawBooks.map((b, i) => ({ id: i + 1, active: true, price_paise: b.price * 100, year: b.year || null, ...b }));
+const books = rawBooks.map((b, i) => ({ id: i + 1, active: true, price_paise: (b.price || 0) * 100, year: b.year || null, ...b }));
 
 const pages = [
   ['/', 'home', '', { services, books: books.slice(0, 3) }],
