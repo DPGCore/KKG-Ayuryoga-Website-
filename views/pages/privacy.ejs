@@ -2,14 +2,20 @@
 <section class="page-head"><div class="wrap"><h1>Privacy policy</h1></div></section>
 <section class="wrap prose narrow-prose">
   <h2>What we collect</h2>
+  <% if (locals.staticSite) { %>
+  <p>Your name, email and mobile number when you create an account, and the details of booking requests you send while logged in (service, date, time and the health concern you choose to share). Booking requests and messages you send on WhatsApp are kept in WhatsApp. We do not collect card or bank details: payment is made by UPI directly.</p>
+  <h2>How we use it</h2>
+  <p>To schedule and conduct your sessions, reply to your messages and send password reset emails. We do not sell or share your information for marketing. When you buy a book, you do so on the seller's website, under its privacy policy.</p>
+  <% } else { %>
   <p>Your name, email and phone number when you create an account; the health concern you choose to share when booking; and the email or WhatsApp number where you want your e-books sent. Payment details are collected by Razorpay, not by us.</p>
   <h2>How we use it</h2>
   <p>To schedule and conduct your sessions, send your e-books, send booking confirmations and password reset emails, and reply to your messages. We do not sell or share your information for marketing.</p>
+  <% } %>
   <h2>Health information</h2>
   <p>Anything you tell us about your health is kept confidential and used only for your care.</p>
   <h2>Security</h2>
-  <p>Passwords are stored as one-way hashes. The site uses secure cookies and HTTPS.</p>
+  <p><%= locals.staticSite ? 'Accounts are run on Supabase: passwords are stored as one-way hashes, and you can only see your own bookings. The site uses HTTPS.' : 'Passwords are stored as one-way hashes. The site uses secure cookies and HTTPS.' %></p>
   <h2>Your choices</h2>
-  <p>To update your details, use Account settings. To delete your account and data, email <a href="mailto:<%= profile.email %>"><%= profile.email %></a>.</p>
+  <p>To update your details, use My account. To delete your account and data, email <a href="mailto:<%= profile.email %>"><%= profile.email %></a>.</p>
 </section>
 <%- include('../partials/bottom') %>

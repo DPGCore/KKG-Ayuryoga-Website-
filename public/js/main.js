@@ -109,7 +109,14 @@
       form.querySelectorAll('input, select, textarea').forEach(function (el) {
         if (!el.name || el.name === '_csrf' || !String(el.value).trim()) return;
         var label = el.name.charAt(0).toUpperCase() + el.name.slice(1);
-        lines.push(label + ': ' + String(el.value).trim());
+        var shown = String(el.value).trim();
+        // Readable values in the message: "4:00 pm" rather than "16:00", "10 Jan 2027" rather than "2027-01-10".
+        if (el.tagName === 'SELECT' && el.selectedIndex >= 0) shown = el.options[el.selectedIndex].text.trim();
+        else if (el.type === 'date' && /^\d{4}-\d{2}-\d{2}$/.test(shown)) {
+          var dt = new Date(shown + 'T00:00:00');
+          shown = dt.toLocaleDateString('en-IN', { weekday: 'short' }) + ' ' + dt.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        }
+        lines.push(label + ': ' + shown);
       });
       var total = form.querySelector('[data-total]');
       if (total) lines.push('Total: ' + total.textContent);

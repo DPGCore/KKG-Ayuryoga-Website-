@@ -6,9 +6,15 @@
   <h2>Classes</h2>
   <p>Monthly class fees are refundable in full before the first class of the month. After classes begin, unused classes can be carried to the next month.</p>
   <h2>Books</h2>
+  <% if (locals.staticSite) { %>
+  <p>Books are bought from their sellers (such as Amazon, Flipkart and Chaukhambha). Returns and refunds for books are handled by the seller you bought from.</p>
+  <h2>How refunds are paid</h2>
+  <p>Approved refunds are sent by UPI to the number you paid from, within 5–7 working days.</p>
+  <% } else { %>
   <p>E-books are not refundable once sent. If the file does not open or is the wrong book, tell us within 7 days and we send the correct file or refund it in full.</p>
   <h2>How refunds are paid</h2>
   <p>Approved refunds are sent to the original payment method within 5–7 working days.</p>
-  <p>To cancel or ask for a refund, call <%= profile.phone %> or email <a href="mailto:<%= profile.email %>"><%= profile.email %></a> with your booking or order number.</p>
+  <% } %>
+  <p>To cancel or ask for a refund, call or WhatsApp <%= profile.phone %>, or email <a href="mailto:<%= profile.email %>"><%= profile.email %></a> with your name and the date of your booking.</p>
 </section>
 <%- include('../partials/bottom') %>

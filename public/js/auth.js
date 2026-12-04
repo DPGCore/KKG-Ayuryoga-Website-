@@ -2,6 +2,14 @@
 // Sign-up, log in, forgot / reset password, "My account" and a simple admin list.
 (function () {
   'use strict';
+  function niceDate(d) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d || '')) return d || '';
+    return new Date(d + 'T00:00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+  function niceTime(t) {
+    var m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); if (!m) return t || '';
+    var h = +m[1]; return (h % 12 || 12) + ':' + m[2] + ' ' + (h < 12 ? 'am' : 'pm');
+  }
   var body = document.body;
   var smsOtp = body.getAttribute('data-sms-otp') === '1';
   if (!window.supabase || !body.getAttribute('data-sb-url')) return;
@@ -265,12 +273,15 @@
         var list = rows.filter(function (r) { return r.kind === kind; });
         $('[data-empty="' + kind + '"]', account).hidden = list.length > 0;
         $('[data-table="' + kind + '"]', account).hidden = list.length === 0;
+        var section = $('[data-section="' + kind + '"]', account);
+        if (section) section.hidden = list.length === 0;
+        $('[data-table="' + kind + '"] tbody', account).textContent = '';
         var tbody = $('[data-table="' + kind + '"] tbody', account);
         list.forEach(function (r) {
           var d = r.details || {}, tr = document.createElement('tr');
           cell(tr, r.id); cell(tr, r.item_title);
-          if (kind === 'booking') { cell(tr, (d.Date || '') + (d.Time ? ', ' + d.Time : '')); cell(tr, d.Mode || ''); }
-          else cell(tr, 'E-book (PDF)');
+          if (kind === 'booking') { cell(tr, [niceDate(d.Date), niceTime(d.Time)].filter(Boolean).join(', ')); cell(tr, d.Mode || ''); }
+          else cell(tr, d.Copies ? 'Paperback' : 'E-book');
           cell(tr, rupees(r.amount_paise)); statusCell(tr, r.status);
           tbody.appendChild(tr);
         });
