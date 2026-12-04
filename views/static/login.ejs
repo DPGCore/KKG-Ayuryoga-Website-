@@ -1,10 +1,12 @@
 <%- include('../partials/top') %>
 <section class="wrap auth">
   <h1>Log in</h1>
+  <% if (locals.smsOtp) { %>
   <div class="tabs" role="tablist" aria-label="Log in with">
     <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="tab-email" id="t-email" data-tab="email">Email & password</button>
     <button class="tab" type="button" role="tab" aria-selected="false" aria-controls="tab-otp" id="t-otp" data-tab="otp">Mobile OTP</button>
   </div>
+  <% } %>
   <form class="form card-form" data-auth="login" id="tab-email" role="tabpanel" aria-labelledby="t-email">
     <p class="notice" role="status" data-msg hidden></p>
     <label for="email">Email</label>
@@ -13,6 +15,7 @@
     <input id="password" name="password" type="password" autocomplete="current-password" required>
     <button class="btn btn-block" type="submit">Log in</button>
   </form>
+  <% if (locals.smsOtp) { %>
   <div id="tab-otp" role="tabpanel" aria-labelledby="t-otp" data-auth="login-otp" hidden>
     <form class="form card-form" data-step="send">
       <p class="notice" role="status" data-msg hidden></p>
@@ -30,6 +33,7 @@
       <p class="hint"><button class="link-btn" type="button" data-resend disabled>Resend code</button> <span data-timer></span></p>
     </form>
   </div>
+  <% } %>
   <p class="auth-alt">No account yet? <a href="/signup">Create one</a></p>
 </section>
 <%- include('../partials/bottom') %>

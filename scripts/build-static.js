@@ -17,7 +17,9 @@ const backendUrl = String(process.env.BACKEND_URL || config.backendUrl || '').re
 // Both are public values meant to be used in the browser; access is limited by row-level security (supabase/setup.sql).
 const sbUrl = String(process.env.SUPABASE_URL || config.supabaseUrl || '').replace(/\/+$/, '');
 const sbKey = String(process.env.SUPABASE_KEY || config.supabaseKey || '');
-const supabase = sbUrl && sbKey ? { url: sbUrl, key: sbKey } : null;
+// SMS OTP needs a paid SMS provider (Twilio) set up in Supabase; off = free WhatsApp verification.
+const smsOtp = String(process.env.SMS_OTP || config.smsOtp || '') === 'true';
+const supabase = sbUrl && sbKey ? { url: sbUrl, key: sbKey, smsOtp } : null;
 
 const services = rawServices.map((s, i) => ({ id: i + 1, active: true, fee_paise: s.fee * 100, ...s }));
 const books = rawBooks.map((b, i) => ({ id: i + 1, active: true, price_paise: b.price * 100, year: b.year || null, ...b }));
@@ -37,7 +39,7 @@ const pages = [
     ['/signup', '../static/signup', 'Create your account', {}],
     ['/forgot-password', '../static/forgot', 'Forgot password', {}],
     ['/reset-password', '../static/reset', 'Set a new password', {}],
-    ['/verify-phone', '../static/verify-phone', 'Verify your mobile', {}],
+    ...(smsOtp ? [['/verify-phone', '../static/verify-phone', 'Verify your mobile', {}]] : []),
     ['/account', '../static/account', 'My account', {}],
     ['/admin', '../static/admin', 'Admin', {}],
   ] : []),
@@ -70,7 +72,7 @@ for (const [route, view, title, data] of pages) {
     {
       profile, rupees, statusLabel, categoryLabels, fmtDate, photo,
       path: route, title, user: null, flash: null, csrf: '',
-      staticSite: true, backendUrl, supabase, ...data,
+      staticSite: true, backendUrl, supabase, smsOtp, ...data,
     },
     { filename: path.join(root, 'views', 'pages', `${view}.ejs`) },
   );

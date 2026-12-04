@@ -101,3 +101,24 @@ create trigger on_auth_user_phone_verified after update of phone, phone_confirme
 -- The mobile number changes only through OTP verification.
 revoke update on public.profiles from authenticated;
 grant update (name) on public.profiles to authenticated;
+
+-- Free mobile verification (default): the client sends a WhatsApp message to the clinic from the number
+-- on their account, and an admin presses "Mark verified" in /admin.
+create or replace function public.set_phone_verified(target uuid, verified boolean) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if not public.is_admin() then raise exception 'Only an admin can do this'; end if;
+  update public.profiles set phone_verified = verified where id = target;
+end $$;
+create or replace function public.update_my_phone(new_phone text) returns void
+language plpgsql security definer set search_path = '' as $$
+begin
+  if auth.uid() is null then raise exception 'Please log in again'; end if;
+  if new_phone !~ '^\+91[6-9][0-9]{9}$' then raise exception 'Enter a valid 10-digit Indian mobile number'; end if;
+  update public.profiles set phone = new_phone, phone_verified = false
+  where id = auth.uid() and phone is distinct from new_phone;
+end $$;
+revoke execute on function public.set_phone_verified(uuid, boolean) from public, anon;
+revoke execute on function public.update_my_phone(text) from public, anon;
+grant execute on function public.set_phone_verified(uuid, boolean) to authenticated;
+grant execute on function public.update_my_phone(text) to authenticated;

@@ -3,6 +3,7 @@
 (function () {
   'use strict';
   var body = document.body;
+  var smsOtp = body.getAttribute('data-sms-otp') === '1';
   if (!window.supabase || !body.getAttribute('data-sb-url')) return;
   var sb = window.supabase.createClient(body.getAttribute('data-sb-url'), body.getAttribute('data-sb-key'), {
     auth: { flowType: 'implicit', detectSessionInUrl: true, persistSession: true },
@@ -141,14 +142,14 @@
       options: { data: { name: f.name.value.trim(), phone: e164(f.phone.value) }, emailRedirectTo: page('account') },
     }).then(function (r) {
       if (r.error) throw r.error;
-      if (r.data.session) { location.href = page('verify-phone') + '?new=1'; return; }
+      if (r.data.session) { location.href = smsOtp ? page('verify-phone') + '?new=1' : page('account'); return; }
       if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {
         throw new Error('already registered');
       }
       // No email verification: log the new account straight in.
       return sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (x) {
         if (x.error) throw x.error;
-        location.href = page('verify-phone') + '?new=1';
+        location.href = smsOtp ? page('verify-phone') + '?new=1' : page('account');
       });
     }).catch(function (err) { say(signup, friendly(err), 'error'); }).then(function () { busy(signup, false); });
   });
@@ -249,6 +250,21 @@
   }
   function ready(root) { $('[data-loading]', root).hidden = true; $('[data-ready]', root).hidden = false; }
 
+  // Mobile status on My account. Without SMS OTP: verify by sending a WhatsApp message to the clinic.
+  function paintPhone(p, user) {
+    var ok = !!p.phone_verified;
+    $('[data-phone-ok]', account).hidden = !ok;
+    $('[data-phone-no]', account).hidden = ok || !p.phone;
+    var link = $('[data-phone-link]', account);
+    if (link) link.textContent = ok ? 'Change' : 'Verify now';
+    var wa = $('[data-wa-verify]', account);
+    if (wa) {
+      wa.hidden = ok || !p.phone;
+      wa.href = 'https://wa.me/' + body.getAttribute('data-wa') + '?text=' + encodeURIComponent(
+        'Namaste, please verify my mobile number for my KKG AyurYoga account.\nName: ' + (p.name || '') + '\nEmail: ' + user.email + '\nMobile: ' + pretty(p.phone));
+    }
+  }
+
   var account = $('[data-auth="account"]');
   if (account) requireUser('account', account, function (user) {
     return Promise.all([loadProfile(user), sb.from('requests').select('*').order('created_at', { ascending: false })]).then(function (res) {
@@ -259,10 +275,8 @@
       $('[data-auth-admin]', account).hidden = !p.is_admin;
       var form = $('[data-profile]', account);
       form.elements.name.value = p.name || '';
-      $('[data-phone]', account).textContent = pretty(p.phone) || 'Not added';
-      $('[data-phone-ok]', account).hidden = !p.phone_verified;
-      $('[data-phone-no]', account).hidden = !!p.phone_verified;
-      $('[data-phone-link]', account).textContent = p.phone_verified ? 'Change' : 'Verify now';
+      form.elements.phone.value = p.phone ? pretty(p.phone).replace('+91 ', '') : '';
+      paintPhone(p, user);
       ['booking', 'order'].forEach(function (kind) {
         var list = rows.filter(function (r) { return r.kind === kind; });
         $('[data-empty="' + kind + '"]', account).hidden = list.length > 0;
@@ -284,11 +298,21 @@
     $('[data-logout]', account).addEventListener('click', function () { sb.auth.signOut().then(function () { location.href = home; }); });
     $('[data-profile]', account).addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target;
+      if (!smsOtp && !validPhone(f.elements.phone.value)) return say(account, 'Enter a valid 10-digit Indian mobile number.', 'error');
       busy(f, true);
+      var me;
       sb.auth.getUser().then(function (r) {
-        return sb.from('profiles').update({ name: f.elements.name.value.trim() }).eq('id', r.data.user.id);
+        me = r.data.user;
+        return sb.from('profiles').update({ name: f.elements.name.value.trim() }).eq('id', me.id);
       }).then(function (r) {
         if (r.error) throw r.error;
+        return smsOtp ? r : sb.rpc('update_my_phone', { new_phone: e164(f.elements.phone.value) });
+      }).then(function (r) {
+        if (r.error) throw r.error;
+        profileCache = null;
+        return loadProfile(me);
+      }).then(function (p) {
+        paintPhone(p, me);
         $('[data-first-name]', account).textContent = f.elements.name.value.trim().split(' ')[0];
         say(account, 'Your details are saved.', 'success');
       }).catch(function (err) { say(account, friendly(err), 'error'); }).then(function () { busy(f, false); });
@@ -329,6 +353,36 @@
             });
           });
           td.appendChild(sel); tbody.appendChild(tr);
+        });
+        // Clients: every account, with mobile status.
+        var ctbody = $('[data-clients] tbody', admin);
+        (res[1].data || []).forEach(function (u) {
+          var tr = document.createElement('tr');
+          cell(tr, u.name); cell(tr, u.email); cell(tr, pretty(u.phone));
+          var td = cell(tr, '');
+          function paint() {
+            td.textContent = '';
+            var span = document.createElement('span');
+            span.className = 'status ' + (u.phone_verified ? 'status-confirmed' : 'status-new');
+            span.textContent = u.phone_verified ? 'Verified' : 'Not verified';
+            td.appendChild(span);
+            if (!u.phone) return;
+            var btn = document.createElement('button');
+            btn.type = 'button'; btn.className = 'link-btn';
+            btn.textContent = u.phone_verified ? 'Undo' : 'Mark verified';
+            btn.setAttribute('aria-label', (u.phone_verified ? 'Mark not verified: ' : 'Mark verified: ') + (u.name || u.email));
+            btn.addEventListener('click', function () {
+              btn.disabled = true;
+              sb.rpc('set_phone_verified', { target: u.id, verified: !u.phone_verified }).then(function (x) {
+                if (x.error) { btn.disabled = false; return say(admin, friendly(x.error), 'error'); }
+                u.phone_verified = !u.phone_verified; paint();
+                say(admin, 'Mobile ' + pretty(u.phone) + (u.phone_verified ? ' marked verified.' : ' marked not verified.'), 'success');
+              });
+            });
+            td.appendChild(document.createTextNode(' ')); td.appendChild(btn);
+          }
+          paint();
+          ctbody.appendChild(tr);
         });
         ready(admin);
       });

@@ -40,7 +40,9 @@ all pages, services with fees, books, the dinacharya clock. Bookings, book order
      and add the redirect URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/**`. Under Sign In / Providers → Email, switch off "Confirm email" (no email verification; new accounts log in straight away).
   3. Put the project URL and the publishable key (Project Settings → API Keys) in `static.config.json` as
      `supabaseUrl` and `supabaseKey`. Both are public browser values; the SQL's row-level security protects the data.
-  4. Mobile OTP (SMS) uses Twilio: in Supabase **Authentication → Sign In / Providers → Phone**, enable it, choose
+  4. Mobile verification is free by default: in My account the client taps "Verify on WhatsApp", which sends the clinic a
+     message from their number; an admin then presses "Mark verified" under Clients in /admin.
+     Optional paid SMS OTP (set `"smsOtp": true` in static.config.json) uses Twilio: in Supabase **Authentication → Sign In / Providers → Phone**, enable it, choose
      **Twilio Verify**, and enter the Twilio Account SID, Auth Token and Verify Service SID. After sign-up the site asks for
      the 6-digit code; verified mobiles can also log in with an OTP (Log in → Mobile OTP).
   5. After the doctor signs up, run `update public.profiles set is_admin = true where email = 'hitenanup@gmail.com';`
