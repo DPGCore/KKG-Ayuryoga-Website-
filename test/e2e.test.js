@@ -110,7 +110,7 @@ test('booking a service, paying, slot becomes taken', async () => {
   const payUrl = r.location;
   r = await c.req(payUrl);
   assert.match(r.body, /Complete test payment/);
-  assert.match(r.body, /₹500/);
+  assert.match(r.body, /₹1,000/);
   r = await c.post(`${payUrl}/demo`, {}, payUrl);
   assert.strictEqual(r.location, `${payUrl}/done`);
   r = await c.req(`${payUrl}/done`);
@@ -151,7 +151,7 @@ test('buying a print book, stock decreases, admin can ship', async () => {
   r = await admin.post('/login', { email: 'admin@example.com', password: 'adminpass123' });
   r = await admin.req('/admin');
   assert.strictEqual(r.status, 200);
-  assert.match(r.body, /₹1,100/);
+  assert.match(r.body, /₹1,600/);
   r = await admin.req('/admin/orders');
   const orderId = r.body.match(/action="\/admin\/orders\/(\d+)"/)[1];
   r = await admin.post(`/admin/orders/${orderId}`, { status: 'shipped' }, '/admin/orders');
