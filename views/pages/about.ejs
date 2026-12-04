@@ -1,62 +1,125 @@
 <%- include('../partials/top') %>
+<%
+  // One career line: studies and work, newest first, by the year each began.
+  const startYear = (s) => +(String(s).match(/\d{4}/) || [0])[0];
+  const career = [
+    ...profile.experience.map((e) => ({ kind: 'work', when: e.period, title: e.role, org: e.org, y: startYear(e.period) })),
+    ...profile.education.map((e) => ({ kind: 'study', when: e.year, title: e.title, org: e.org, y: startYear(e.year) })),
+  ].sort((a, b) => b.y - a.y || (a.kind === 'work' ? -1 : 1));
+  const firstYear = Math.min(...career.map((c) => c.y));
+  const aboutBooks = (locals.books || []).slice(0, 5);
+%>
 
-<section class="page-head">
-  <div class="wrap">
-    <h1><%= profile.name %></h1>
-    <p class="lead"><%= profile.tagline %>. <%= profile.city %>.</p>
+<section class="ab-hero">
+  <div class="wrap ab-hero-grid">
+    <div class="ab-hero-text">
+      <h1><%= profile.name %></h1>
+      <p class="ab-role"><%= profile.tagline %></p>
+      <p class="ab-intro">She has worked in Ayurveda and health care since <%= firstYear < 2000 ? 2000 : firstYear %>: in hospitals, in government service as an Ayurvedic Medical Officer, and as a teacher of BAMS students. Today she sees patients, teaches yoga and Ayurveda, and writes about healthy living.</p>
+      <ul class="ab-degrees" aria-label="Qualifications">
+        <li>BAMS</li><li>MPH</li><li>M.Sc. Yoga</li><li>500-hour YTT, Yoga Alliance</li>
+      </ul>
+      <div class="ab-actions">
+        <a class="btn btn-light" href="/services">Book a consultation</a>
+        <a class="btn btn-outline-light" href="#career">See her career</a>
+      </div>
+    </div>
+    <div class="ab-hero-art">
+      <%- include('../partials/portrait') %>
+      <dl class="ab-reg">
+        <div><dt>Ayurveda Reg. No.</dt><dd><%= profile.regNo %></dd></div>
+        <div><dt>Teacher code</dt><dd><%= profile.teacherCode %></dd></div>
+        <div><dt>Yoga Alliance YSID</dt><dd><%= profile.yogaAllianceId %></dd></div>
+      </dl>
+    </div>
   </div>
 </section>
 
-<section class="wrap prose-grid">
-  <div class="prose">
-    <p><%= profile.summary %></p>
-    <p>She has published books and articles on Ayurveda, yoga and Swasthavritta, and trained in yoga teaching, prenatal and children's yoga, Reiki healing and ultrasound technology.</p>
+<section class="wrap ab-areas" aria-labelledby="areas-h">
+  <h2 id="areas-h">What she works on</h2>
+  <ul>
+    <% profile.coreAreas.forEach(a => { %><li><%= a %></li><% }) %>
+  </ul>
+</section>
 
-    <h2>Experience</h2>
-    <ol class="timeline">
-      <% profile.experience.forEach(e => { %>
-        <li><span class="tl-period"><%= e.period %></span><span class="tl-role"><%= e.role %></span><span class="tl-org"><%= e.org %></span></li>
+<section class="ab-career" id="career" aria-labelledby="career-h">
+  <div class="wrap">
+    <div class="ab-career-head">
+      <h2 id="career-h">Career</h2>
+      <p class="ab-legend"><span class="lg lg-study">Studies</span><span class="lg lg-work">Work</span></p>
+    </div>
+    <ol class="ab-line">
+      <% career.forEach(c => { %>
+        <li class="ab-step ab-<%= c.kind %>">
+          <span class="ab-year"><%= c.y %></span>
+          <div class="ab-entry">
+            <p class="ab-when"><%= c.kind === 'study' ? 'Studies' : 'Work' %>, <%= c.when %></p>
+            <h3><%= c.title %></h3>
+            <p class="ab-org"><%= c.org %></p>
+          </div>
+        </li>
       <% }) %>
     </ol>
-
-    <h2>Education</h2>
-    <table class="table">
-      <thead><tr><th scope="col">Qualification</th><th scope="col">Institution</th><th scope="col">Year</th></tr></thead>
-      <tbody>
-        <% profile.education.forEach(e => { %>
-          <tr><td><%= e.title %></td><td><%= e.org %></td><td><%= e.year %></td></tr>
-        <% }) %>
-      </tbody>
-    </table>
-
-    <h2>Training & certification</h2>
-    <ul class="plain-list"><% profile.training.forEach(t => { %><li><%= t %></li><% }) %></ul>
-
-    <h2>Research articles</h2>
-    <ul class="plain-list"><% profile.articles.forEach(t => { %><li><%= t %></li><% }) %></ul>
-
-    <h2>Writing in newspapers & magazines</h2>
-    <ul class="plain-list"><% profile.writing.forEach(t => { %><li><%= t %></li><% }) %></ul>
-
-    <h2>Recognition</h2>
-    <ul class="plain-list"><% profile.recognition.forEach(t => { %><li><%= t %></li><% }) %></ul>
-
-    <h2>Workshops & faculty development</h2>
-    <ul class="plain-list"><% profile.workshops.forEach(t => { %><li><%= t %></li><% }) %></ul>
   </div>
+</section>
 
-  <aside class="side-card">
-    <%- include('../partials/portrait') %>
-    <h2>Registration</h2>
-    <dl class="dl">
-      <dt>Ayurveda Reg. No.</dt><dd><%= profile.regNo %></dd>
-      <dt>Teacher code</dt><dd><%= profile.teacherCode %></dd>
-      <dt>Yoga Alliance YSID</dt><dd><%= profile.yogaAllianceId %></dd>
-    </dl>
-    <h2>Areas of work</h2>
-    <ul class="plain-list small"><% profile.coreAreas.forEach(a => { %><li><%= a %></li><% }) %></ul>
-    <a class="btn btn-block" href="/services">Book a session</a>
-  </aside>
+<section class="wrap ab-cols">
+  <div>
+    <h2>Training & certification</h2>
+    <ul class="ab-list"><% profile.training.forEach(t => { %><li><%= t %></li><% }) %></ul>
+  </div>
+  <div>
+    <h2>Recognition</h2>
+    <ul class="ab-list ab-awards"><% profile.recognition.forEach(t => { %><li><%= t %></li><% }) %></ul>
+  </div>
+</section>
+
+<section class="ab-writing">
+  <div class="wrap ab-cols">
+    <div>
+      <h2>Research articles</h2>
+      <ul class="ab-list"><% profile.articles.forEach(t => { %><li><%= t %></li><% }) %></ul>
+    </div>
+    <div>
+      <h2>Newspapers & magazines</h2>
+      <ul class="ab-list"><% profile.writing.forEach(t => { %><li><%= t %></li><% }) %></ul>
+      <h2 class="ab-h-gap">Workshops & faculty development</h2>
+      <ul class="ab-list"><% profile.workshops.forEach(t => { %><li><%= t %></li><% }) %></ul>
+    </div>
+  </div>
+</section>
+
+<% if (aboutBooks.length) { %>
+<section class="wrap ab-books" aria-labelledby="books-h">
+  <div class="section-head">
+    <h2 id="books-h">Her books</h2>
+    <a class="text-link" href="/books">All books</a>
+  </div>
+  <ul class="ab-shelf">
+    <% aboutBooks.forEach(b => { %>
+      <li>
+        <a href="/books/<%= b.slug %>">
+          <% if (b.cover) { %><img src="<%= b.cover %>" alt="" loading="lazy" width="200" height="300">
+          <% } else { %><span class="ab-plain"><%= b.title %></span><% } %>
+          <span class="ab-book-title"><%= b.title %></span>
+        </a>
+      </li>
+    <% }) %>
+  </ul>
+</section>
+<% } %>
+
+<section class="cta-band">
+  <div class="wrap ab-cta">
+    <div>
+      <h2>Talk to Dr. Anup Lata</h2>
+      <p>Ayurveda consultations by WhatsApp chat or voice call, yoga therapy, classes and BAMS teaching.</p>
+    </div>
+    <div class="ab-cta-btns">
+      <a class="btn btn-light" href="/services">See services & fees</a>
+      <a class="btn btn-outline-light" href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">WhatsApp <%= profile.phone %></a>
+    </div>
+  </div>
 </section>
 
 <%- include('../partials/bottom') %>

@@ -28,7 +28,7 @@ const books = rawBooks.map((b, i) => ({ id: i + 1, active: true, price_paise: (b
 
 const pages = [
   ['/', 'home', '', { services, books: books.slice(0, 3) }],
-  ['/about', 'about', 'About Dr. Anup Lata', {}],
+  ['/about', 'about', 'About Dr. Anup Lata', { books }],
   ['/services', 'services', 'Services & fees', { services }],
   ['/dinacharya', 'dinacharya', 'Dinacharya – daily routine', { plans: services.filter((s) => s.category === 'dinacharya') }],
   ['/books', 'books', 'Books', { books }],

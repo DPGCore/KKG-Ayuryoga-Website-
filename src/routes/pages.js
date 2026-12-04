@@ -12,7 +12,7 @@ router.get('/', async (req, res) => {
   res.render('pages/home', { title: '', services: await activeServices(), books: (await activeBooks()).slice(0, 3) });
 });
 
-router.get('/about', (req, res) => res.render('pages/about', { title: 'About Dr. Anup Lata' }));
+router.get('/about', async (req, res) => res.render('pages/about', { title: 'About Dr. Anup Lata', books: await activeBooks() }));
 
 router.get('/services', async (req, res) => {
   res.render('pages/services', { title: 'Services & fees', services: await activeServices() });
