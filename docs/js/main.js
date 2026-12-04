@@ -96,6 +96,11 @@
     var t = new Date(Date.now() + (new Date().getTimezoneOffset() + 330) * 60000);
     el.min = t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
   });
+  // E-book orders: the email becomes required when the PDF is to be sent by email.
+  var sendOn = document.getElementById('o-send'), ebookEmail = document.getElementById('o-email');
+  if (sendOn && ebookEmail) {
+    sendOn.addEventListener('change', function () { ebookEmail.required = sendOn.value === 'Email'; });
+  }
   var waNumber = document.body.getAttribute('data-wa');
   document.querySelectorAll('[data-wa-form]').forEach(function (form) {
     form.addEventListener('submit', function (e) {

@@ -4,8 +4,8 @@
   const isService = kind === 'service';
   const online = locals.backendUrl ? `${backendUrl}/${isService ? 'services' : 'books'}/${item.slug}` : '';
 %>
-<form class="side-card form" data-wa-form data-kind="<%= kind === 'service' ? 'booking' : 'order' %>" data-slug="<%= item.slug %>" data-title="<%= item.title %>" data-amount="<%= price %>" data-wa-intro="<%= isService ? `Booking request: ${item.title} (${rupees(price)})` : `Book order: ${item.title} (${rupees(price)} per copy)` %>">
-  <h2><%= isService ? 'Book this session' : 'Buy this book' %></h2>
+<form class="side-card form" data-wa-form data-kind="<%= kind === 'service' ? 'booking' : 'order' %>" data-slug="<%= item.slug %>" data-title="<%= item.title %>" data-amount="<%= price %>" data-wa-intro="<%= isService ? `Booking request: ${item.title} (${rupees(price)})` : `E-book order: ${item.title} (${rupees(price)})` %>">
+  <h2><%= isService ? 'Book this session' : 'Buy the e-book' %></h2>
   <% if (online) { %>
     <a class="btn btn-block" href="<%= online %>"><%= isService ? 'Book and pay online' : 'Buy and pay online' %></a>
     <p class="hint">Secure payment by UPI, card or net banking. Or send a request on WhatsApp:</p>
@@ -34,14 +34,17 @@
     <textarea id="o-notes" name="Concern" rows="3" maxlength="1000"></textarea>
     <p class="total">Fee <strong><%= rupees(price) %></strong></p>
   <% } else { %>
-    <label for="o-qty">Copies</label>
-    <input id="o-qty" name="Copies" type="number" min="1" max="10" value="1" data-qty data-price="<%= price %>">
-    <label for="o-addr">Delivery address with PIN code</label>
-    <textarea id="o-addr" name="Address" rows="3" autocomplete="street-address" required></textarea>
-    <p class="total">Total <strong data-total><%= rupees(price) %></strong></p>
+    <label for="o-email">Email <span class="optional">(optional)</span></label>
+    <input id="o-email" name="Email" type="email" autocomplete="email">
+    <label for="o-send">Send the PDF on</label>
+    <select id="o-send" name="Send PDF on">
+      <option>WhatsApp</option>
+      <option>Email</option>
+    </select>
+    <p class="total">Price <strong><%= rupees(price) %></strong></p>
   <% } %>
 
   <button class="btn btn-block<%= online ? ' btn-ghost' : '' %>" type="submit"><%= isService ? 'Request booking on WhatsApp' : 'Order on WhatsApp' %></button>
   <% if (locals.supabase) { %><p class="hint" data-auth-out><a href="/login">Log in</a> first to keep this <%= isService ? 'booking' : 'order' %> in your account.</p><p class="hint" data-auth-in hidden>This <%= isService ? 'booking' : 'order' %> will also be saved in <a href="/account">your account</a>.</p><% } %>
-  <p class="hint">We confirm the <%= isService ? 'time' : 'order' %> and send payment details (UPI) on WhatsApp.</p>
+  <p class="hint"><%= isService ? 'We confirm the time and send payment details (UPI) on WhatsApp.' : 'We send payment details (UPI) on WhatsApp. After payment you receive the e-book as a PDF.' %></p>
 </form>

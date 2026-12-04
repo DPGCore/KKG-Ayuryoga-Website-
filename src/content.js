@@ -125,19 +125,19 @@ const services = [
     duration: '30 days, 4 follow-ups', fee: 2100, sort: 10 },
 ];
 
-// Book titles from the CV. Some titles in the CV are in Hindi and did not
+// Book titles from the CV. All are sold as e-books (PDF). Some titles in the CV are in Hindi and did not
 // come through in the PDF; add them from the admin panel (/admin/books).
 const books = [
   { slug: 'ashtanga-hridayam-mcq', title: 'Ashtanga Hridayam & MCQ',
-    publisher: 'Chaukhamba Publication, Banaras', language: 'Hindi / Sanskrit', format: 'print',
+    publisher: 'Chaukhamba Publication, Banaras', language: 'Hindi / Sanskrit', format: 'ebook',
     description: 'A study text on Ashtanga Hridayam with multiple-choice questions for BAMS students and exam preparation.',
     price: 350, stock: 25 },
   { slug: 'activity-book-swasthavritta', title: 'Activity Book of Swasthavritta',
-    publisher: 'Nabhbharat Sahitya Prakashan, Gujarat', year: '2026', language: 'Hindi / English', format: 'print',
+    publisher: 'Nabhbharat Sahitya Prakashan, Gujarat', year: '2026', language: 'Hindi / English', format: 'ebook',
     description: 'First edition (2026). Activities and exercises covering the Swasthavritta syllabus for BAMS students. Also available from Ayurveda Sanskrit Hindi Pustak Bhandar, Jaipur.',
     price: 300, stock: 25 },
   { slug: 'practical-record-swasthavritta', title: 'Practical Record Book of Swasthavritta',
-    publisher: 'Dr. Anup Lata', language: 'Hindi / English', format: 'print',
+    publisher: 'Dr. Anup Lata', language: 'Hindi / English', format: 'ebook',
     description: 'A practical record book for BAMS Swasthavritta practicals, structured as per the syllabus.',
     price: 250, stock: 25 },
 ];

@@ -55,7 +55,7 @@
       if (r.status === 'new') return 'Namaste ' + first + ', thank you for booking ' + r.item_title + (when ? ' on ' + when : '') + '. Your session is confirmed. The fee is ' + A.rupees(r.amount_paise) + '; you can pay by UPI to this number. – Dr. Anup Lata, KKG AyurYoga';
       return 'Namaste ' + first + ', a reminder of your ' + r.item_title + (when ? ' on ' + when : '') + '. – Dr. Anup Lata, KKG AyurYoga';
     }
-    return 'Namaste ' + first + ', thank you for ordering ' + r.item_title + ' (' + (d.Copies || 1) + ' copy). The total is ' + A.rupees(r.amount_paise) + '; you can pay by UPI to this number and we will ship it to your address. – Dr. Anup Lata, KKG AyurYoga';
+    return 'Namaste ' + first + ', thank you for ordering the e-book ' + r.item_title + '. The price is ' + A.rupees(r.amount_paise) + '; you can pay by UPI to this number and we will send you the PDF' + (/email/i.test(d['Send PDF on'] || '') && d.Email ? ' at ' + d.Email : ' here on WhatsApp') + '. – Dr. Anup Lata, KKG AyurYoga';
   }
 
   // ---------- Header and agenda ----------
@@ -129,7 +129,8 @@
       var when = d.Date ? new Date(d.Date + 'T00:00:00').toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' }) : '';
       return [[when, time12(d.Time)].filter(Boolean).join(', '), d.Mode, d.Concern ? '“' + d.Concern + '”' : ''];
     }
-    return [(d.Copies || 1) + (String(d.Copies) === '1' || !d.Copies ? ' copy' : ' copies'), d.Address];
+    if (d.Copies || d.Address) return [(d.Copies || 1) + (String(d.Copies) === '1' || !d.Copies ? ' copy' : ' copies'), d.Address];
+    return ['E-book (PDF), send on ' + (d['Send PDF on'] || 'WhatsApp'), d.Email];
   }
 
   function paintRequests() {
@@ -149,7 +150,7 @@
           c.email ? h('p', { class: 'req-email', text: c.email }) : null,
         ]),
         h('div', { class: 'req-what' }, [
-          h('p', { class: 'req-title' }, [h('span', { class: 'kind kind-' + r.kind, text: r.kind === 'booking' ? 'Session' : 'Book' }), ' ', r.item_title]),
+          h('p', { class: 'req-title' }, [h('span', { class: 'kind kind-' + r.kind, text: r.kind === 'booking' ? 'Session' : 'E-book' }), ' ', r.item_title]),
         ].concat(detailLines(r).filter(Boolean).map(function (t) { return h('p', { class: 'req-detail', text: t }); }))),
         h('div', { class: 'req-meta' }, [
           h('p', { class: 'req-amount', text: A.rupees(r.amount_paise) }),

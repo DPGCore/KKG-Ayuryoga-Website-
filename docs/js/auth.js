@@ -270,7 +270,7 @@
           var d = r.details || {}, tr = document.createElement('tr');
           cell(tr, r.id); cell(tr, r.item_title);
           if (kind === 'booking') { cell(tr, (d.Date || '') + (d.Time ? ', ' + d.Time : '')); cell(tr, d.Mode || ''); }
-          else cell(tr, d.Copies || 1);
+          else cell(tr, 'E-book (PDF)');
           cell(tr, rupees(r.amount_paise)); statusCell(tr, r.status);
           tbody.appendChild(tr);
         });

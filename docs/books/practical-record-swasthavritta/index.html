@@ -61,10 +61,10 @@
       <div>
         <p>A practical record book for BAMS Swasthavritta practicals, structured as per the syllabus.</p>
         <dl class="dl dl-inline">
-          <dt>Format</dt><dd>Paperback, shipped by courier</dd>
+          <dt>Format</dt><dd>E-book (PDF), sent to you on WhatsApp or email</dd>
           <dt>Language</dt><dd>Hindi / English</dd>
-          <dt>Price</dt><dd>₹250 per copy, delivery included</dd>
-          <dt>Availability</dt><dd>In stock, ships in 3–5 working days</dd>
+          <dt>Price</dt><dd>₹250 </dd>
+          
         </dl>
       </div>
     </div>
@@ -72,8 +72,8 @@
 
   
   
-<form class="side-card form" data-wa-form data-kind="order" data-slug="practical-record-swasthavritta" data-title="Practical Record Book of Swasthavritta" data-amount="25000" data-wa-intro="Book order: Practical Record Book of Swasthavritta (₹250 per copy)">
-  <h2>Buy this book</h2>
+<form class="side-card form" data-wa-form data-kind="order" data-slug="practical-record-swasthavritta" data-title="Practical Record Book of Swasthavritta" data-amount="25000" data-wa-intro="E-book order: Practical Record Book of Swasthavritta (₹250)">
+  <h2>Buy the e-book</h2>
   
 
   <label for="o-name">Your name</label>
@@ -82,16 +82,19 @@
   <input id="o-phone" name="Phone" type="tel" autocomplete="tel" required>
 
   
-    <label for="o-qty">Copies</label>
-    <input id="o-qty" name="Copies" type="number" min="1" max="10" value="1" data-qty data-price="25000">
-    <label for="o-addr">Delivery address with PIN code</label>
-    <textarea id="o-addr" name="Address" rows="3" autocomplete="street-address" required></textarea>
-    <p class="total">Total <strong data-total>₹250</strong></p>
+    <label for="o-email">Email <span class="optional">(optional)</span></label>
+    <input id="o-email" name="Email" type="email" autocomplete="email">
+    <label for="o-send">Send the PDF on</label>
+    <select id="o-send" name="Send PDF on">
+      <option>WhatsApp</option>
+      <option>Email</option>
+    </select>
+    <p class="total">Price <strong>₹250</strong></p>
   
 
   <button class="btn btn-block" type="submit">Order on WhatsApp</button>
   <p class="hint" data-auth-out><a href="../../login/">Log in</a> first to keep this order in your account.</p><p class="hint" data-auth-in hidden>This order will also be saved in <a href="../../account/">your account</a>.</p>
-  <p class="hint">We confirm the order and send payment details (UPI) on WhatsApp.</p>
+  <p class="hint">We send payment details (UPI) on WhatsApp. After payment you receive the e-book as a PDF.</p>
 </form>
 
   
@@ -125,10 +128,10 @@
 </a>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js" defer></script>
-<script src="../../js/auth.js?v=d5eeb0e351" defer></script>
+<script src="../../js/auth.js?v=3b4e4035cb" defer></script>
 
 
-<script src="../../js/main.js?v=ed0a9de0be" defer></script>
+<script src="../../js/main.js?v=ee96e22e0b" defer></script>
 </body>
 </html>
 
