@@ -168,8 +168,25 @@
     }).catch(function (err) { say(signup, friendly(err), 'error'); }).then(function () { busy(signup, false); });
   });
 
+  // ---------- Show / hide password ----------
+  $$('[data-show-pass]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var input = document.getElementById(b.getAttribute('aria-controls')), show = input.type === 'password';
+      input.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show));
+    });
+  });
+
   // ---------- Log in ----------
   var login = $('[data-auth="login"]');
+  if (login) {
+    var nextPage = new URLSearchParams(location.search).get('next');
+    var nextNotes = { account: 'Log in to see your bookings and details.', admin: 'Log in with an owner account to open the admin page.', 'verify-phone': 'Log in to verify your mobile number.' };
+    if (nextNotes[nextPage]) $('[data-next-note]').textContent = nextNotes[nextPage];
+    sb.auth.getSession().then(function (r) {
+      var ses = r.data.session; if (!ses) return;
+      $('[data-already-email]').textContent = ses.user.email; $('[data-already]').hidden = false;
+    });
+  }
   if (login) login.addEventListener('submit', function (e) {
     e.preventDefault(); busy(login, true); say(login, '');
     sb.auth.signInWithPassword({ email: login.elements.email.value.trim(), password: login.elements.password.value })
@@ -348,10 +365,6 @@
   });
   if (account) {
     $('[data-logout]', account).addEventListener('click', function () { sb.auth.signOut().then(function () { location.href = home; }); });
-    $('[data-show-pass]', account).addEventListener('click', function (e) {
-      var b = e.currentTarget, input = $('#p-pass', account), show = input.type === 'password';
-      input.type = show ? 'text' : 'password'; b.textContent = show ? 'Hide' : 'Show'; b.setAttribute('aria-pressed', String(show));
-    });
     $('[data-profile]', account).addEventListener('submit', function (e) {
       e.preventDefault(); var f = e.target;
       if (!smsOtp && !validPhone(f.elements.phone.value)) return say(account, 'Enter a valid 10-digit Indian mobile number.', 'error');

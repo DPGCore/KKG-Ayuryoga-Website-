@@ -1,6 +1,19 @@
 <%- include('../partials/top') %>
-<section class="wrap auth">
+<section class="lg">
+  <div class="wrap"><div class="lg-grid">
+  <div class="lg-side">
+    <h2>Your KKG AyurYoga account</h2>
+    <ul class="lg-points">
+      <li><strong>Your sessions in one place.</strong> See upcoming and past bookings with date, time and fee.</li>
+      <li><strong>One tap to message.</strong> Ask Dr. Anup Lata about a booking on WhatsApp.</li>
+      <li><strong>Your details saved.</strong> Keep your name and mobile up to date for every booking.</li>
+    </ul>
+    <p class="lg-side-foot">You can also book without an account: choose a service and send the booking on WhatsApp.</p>
+  </div>
+  <div class="lg-main">
+  <p class="notice notice-info" data-already hidden>You are already logged in as <strong data-already-email></strong>. <a href="/account">Go to my account</a></p>
   <h1>Log in</h1>
+  <p class="lg-sub" data-next-note>Welcome back. Use the email and password you signed up with.</p>
   <% if (locals.smsOtp) { %>
   <div class="tabs" role="tablist" aria-label="Log in with">
     <button class="tab" type="button" role="tab" aria-selected="true" aria-controls="tab-email" id="t-email" data-tab="email">Email & password</button>
@@ -12,7 +25,10 @@
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="email" required autofocus>
     <div class="label-row"><label for="password">Password</label><a href="/forgot-password">Forgot password?</a></div>
-    <input id="password" name="password" type="password" autocomplete="current-password" required>
+    <div class="pass-wrap">
+      <input id="password" name="password" type="password" autocomplete="current-password" required>
+      <button class="pass-show" type="button" data-show-pass aria-controls="password" aria-pressed="false">Show</button>
+    </div>
     <button class="btn btn-block" type="submit">Log in</button>
   </form>
   <% if (locals.smsOtp) { %>
@@ -34,6 +50,11 @@
     </form>
   </div>
   <% } %>
-  <p class="auth-alt">No account yet? <a href="/signup">Create one</a></p>
+  <div class="lg-new">
+    <p>New to KKG AyurYoga?</p>
+    <a class="btn btn-ghost btn-block" href="/signup">Create an account</a>
+  </div>
+  </div>
+  </div></div>
 </section>
 <%- include('../partials/bottom') %>
