@@ -36,10 +36,11 @@ router.post('/contact', contactLimiter, async (req, res) => {
     phone: String(req.body.phone || '').trim().slice(0, 20),
     message: String(req.body.message || '').trim().slice(0, 3000),
   };
+  const topic = String(req.body.topic || '').trim().slice(0, 60);
   if (!form.name || !/^\S+@\S+\.\S+$/.test(form.email) || form.message.length < 5) {
     return res.status(400).render('pages/contact', { title: 'Contact', form, error: 'Enter your name, a valid email and a message.' });
   }
-  await db.run('INSERT INTO messages (name, email, phone, message) VALUES (?, ?, ?, ?)', form.name, form.email, form.phone, form.message);
+  await db.run('INSERT INTO messages (name, email, phone, message) VALUES (?, ?, ?, ?)', form.name, form.email, form.phone, topic ? `[${topic}] ${form.message}` : form.message);
   if (process.env.ADMIN_EMAIL) {
     sendMail({
       to: process.env.ADMIN_EMAIL,

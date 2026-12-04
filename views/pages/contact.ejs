@@ -1,35 +1,71 @@
 <%- include('../partials/top') %>
+<%
+  const tel = profile.phone.replace(/\s/g, '');
+  const wa = profile.phone.replace(/\D/g, '');
+  const waText = encodeURIComponent('Namaste Dr. Anup Lata, I have a question.');
+%>
 
-<section class="page-head">
+<section class="ct-head">
   <div class="wrap">
-    <h1>Contact</h1>
-    <p class="lead">Ask about a health concern, a class batch or a book. We reply within one working day.</p>
+    <h1>Contact Dr. Anup Lata</h1>
+    <p class="sv-lead">Ask about a health concern, a booking, a class batch or a book. Messages are answered within one working day.</p>
+    <ul class="ct-ways">
+      <li>
+        <h2>WhatsApp</h2>
+        <p>The quickest way to reach us, by chat or voice note.</p>
+        <a class="btn btn-light" href="https://wa.me/<%= wa %>?text=<%= waText %>" target="_blank" rel="noopener">Chat on WhatsApp</a>
+      </li>
+      <li>
+        <h2>Phone</h2>
+        <p>Call during session hours, or leave a message.</p>
+        <a class="btn btn-outline-light" href="tel:<%= tel %>">Call <%= profile.phone %></a>
+      </li>
+      <li>
+        <h2>Email</h2>
+        <p>For documents, reports and longer questions.</p>
+        <a class="btn btn-outline-light ct-email" href="mailto:<%= profile.email %>"><%= profile.email %></a>
+      </li>
+    </ul>
   </div>
 </section>
 
-<section class="wrap prose-grid">
-  <form class="form card-form" method="post" action="/contact"<%- locals.staticSite ? ' data-wa-form data-wa-intro="Website enquiry"' : '' %>>
+<section class="wrap ct-body">
+  <form class="form ct-form" method="post" action="/contact"<%- locals.staticSite ? ' data-wa-form data-wa-intro="Website enquiry"' : '' %>>
+    <h2>Send a message</h2>
+    <p class="muted"><%= locals.staticSite ? 'Fill this in and it opens in WhatsApp, ready to send.' : 'We reply by email or phone.' %></p>
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
     <div class="two">
       <div><label for="name">Name</label><input id="name" name="name" value="<%= form.name || (user && user.name) || '' %>" autocomplete="name" required></div>
       <div><label for="phone">Phone <span class="optional">(optional)</span></label><input id="phone" name="phone" type="tel" value="<%= form.phone || '' %>" autocomplete="tel"></div>
     </div>
-    <label for="email">Email</label>
-    <input id="email" name="email" type="email" value="<%= form.email || (user && user.email) || '' %>" autocomplete="email" required>
+    <label for="email">Email<% if (locals.staticSite) { %> <span class="optional">(optional)</span><% } %></label>
+    <input id="email" name="email" type="email" value="<%= form.email || (user && user.email) || '' %>" autocomplete="email"<%= locals.staticSite ? '' : ' required' %>>
+    <label for="topic">What is it about?</label>
+    <select id="topic" name="topic">
+      <% ['A health concern', 'Booking a consultation', 'Yoga or Ayurveda classes', 'BAMS teaching', 'Books', 'Something else'].forEach(t => { %><option><%= t %></option><% }) %>
+    </select>
     <label for="message">Message</label>
-    <textarea id="message" name="message" rows="6" required><%= form.message || '' %></textarea>
+    <textarea id="message" name="message" rows="6" maxlength="2000" required><%= form.message || '' %></textarea>
     <button class="btn" type="submit"><%= locals.staticSite ? 'Send on WhatsApp' : 'Send message' %></button>
-    <% if (locals.staticSite) { %><p class="hint">Opens WhatsApp with your message filled in. You can also <a href="mailto:<%= profile.email %>">email us</a>.</p><% } %>
   </form>
 
-  <aside class="side-card">
-    <h2>Clinic</h2>
-    <p><%= profile.name %><br><%= profile.city %></p>
-    <h2>Phone & WhatsApp</h2>
-    <p><a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a></p>
-    <h2>Email</h2>
-    <p><a href="mailto:<%= profile.email %>"><%= profile.email %></a></p>
+  <aside class="ct-side">
+    <div class="ct-block">
+      <h2>Session hours</h2>
+      <dl class="ct-hours">
+        <div><dt>Morning</dt><dd>7:00 am – 12:00 pm</dd></div>
+        <div><dt>Evening</dt><dd>4:00 pm – 7:00 pm</dd></div>
+      </dl>
+      <p class="hint">Indian Standard Time. Sessions are by appointment: <a href="/services">book a session</a>.</p>
+    </div>
+    <div class="ct-block">
+      <h2>Location</h2>
+      <p><%= profile.brand %><br><%= profile.name %><br><%= profile.city %></p>
+      <p class="hint">Ayurveda consultations are by WhatsApp chat or voice call. Yoga and other sessions can also be in person in Panipat; the address is shared when your booking is confirmed.</p>
+      <a class="text-link" href="https://www.google.com/maps/search/?api=1&query=<%= encodeURIComponent('Panipat, Haryana 132103') %>" target="_blank" rel="noopener">Open Panipat in Google Maps</a>
+    </div>
+    <p class="ct-emergency"><strong>In a medical emergency</strong>, call 112 or go to the nearest hospital. This contact is not monitored around the clock.</p>
   </aside>
 </section>
 
