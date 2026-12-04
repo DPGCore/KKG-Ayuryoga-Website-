@@ -5,6 +5,6 @@
   </a>
   <h3><a href="/books/<%= b.slug %>"><%= b.title %></a></h3>
   <p class="book-pub"><%= b.publisher %><%= b.year ? `, ${b.year}` : '' %></p>
-  <p class="book-price"><%= rupees(b.price_paise) %> <span><%= b.format === 'ebook' ? 'E-book' : 'Paperback' %></span></p>
+  <p class="book-price"><% if (!locals.staticSite) { %><%= rupees(b.price_paise) %> <% } %><span><%= b.format === 'ebook' ? 'E-book' : 'Paperback' %></span></p>
   <% if (locals.booksOnSale === false) { %><p class="book-unavailable">Currently unavailable</p><% } %>
 </article>

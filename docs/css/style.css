@@ -501,3 +501,4 @@ p { margin: 0 0 1em; }
 .maint p { margin: 0 0 .75rem; }
 .maint .btn { margin-top: .5rem; }
 .book-unavailable { margin: .15rem 0 0; font-size: .9rem; font-weight: 500; color: #5c4508; }
+.book-price span:first-child { margin-left: 0; }
