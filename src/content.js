@@ -41,7 +41,7 @@ const profile = {
     { title: 'BAMS', org: 'MDU Rohtak', year: '1997–2001' },
   ],
   training: [
-    '300-hour Yoga Teacher Training, Shubh Yoga Foundation – Yoga Alliance certified (YSID 28307), 2022',
+    '500-hour Yoga Teacher Training, Shubh Yoga Foundation – Yoga Alliance certified (YSID 28307), 2022',
     '200-hour Yoga Teacher Training Course, 2022',
     'Pre- & Post-Natal Yoga Teacher Training, 2022',
     'Kids Yoga Instructor Course, 2023–24',
@@ -100,7 +100,7 @@ const services = [
     details: 'A monthly course of live classes covering Ayurvedic principles and how to apply them in everyday life. Includes notes and question sessions. Fee is per month (8 classes).',
     duration: '8 classes / month', fee: 4000, sort: 4 },
   { slug: 'yoga-teaching', category: 'teaching', title: 'Yoga classes',
-    summary: 'Personal or small-group yoga classes from a Yoga Alliance certified 300-hour teacher.',
+    summary: 'Personal or small-group yoga classes from a Yoga Alliance certified 500-hour teacher.',
     details: 'Structured classes in asana, pranayama, meditation and relaxation, adapted to your level. Fee is per month (12 classes). Online and in-person batches.',
     duration: '12 classes / month', fee: 5000, sort: 5 },
   { slug: 'prenatal-yoga', category: 'teaching', title: 'Pre- & post-natal yoga',
