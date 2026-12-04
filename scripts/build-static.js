@@ -48,6 +48,18 @@ const pages = [
 ];
 const staticRoutes = new Set(pages.map((p) => p[0]));
 
+// Content fingerprint for CSS/JS, so browsers fetch a new file whenever it changes.
+const fingerprints = {};
+function fingerprint(p) {
+  if (!fingerprints[p]) {
+    const file = path.join(root, 'public', p);
+    fingerprints[p] = fs.existsSync(file)
+      ? require('crypto').createHash('sha256').update(fs.readFileSync(file)).digest('hex').slice(0, 10)
+      : '0';
+  }
+  return fingerprints[p];
+}
+
 // Turn the server's absolute links into relative links that work under any base path.
 function relink(html, route) {
   const depth = route === '/' ? 0 : route.split('/').length - 1;
@@ -55,7 +67,7 @@ function relink(html, route) {
   return html.replace(/(href|src|action)="(\/(?!\/)[^"]*)"/g, (m, attr, url) => {
     const [p, rest = ''] = url.split(/(?=[?#])/);
     const clean = p.replace(/\/+$/, '') || '/';
-    if (/^\/(css|js|img)\//.test(p)) return `${attr}="${up}${p.slice(1)}${rest}"`;
+    if (/^\/(css|js|img)\//.test(p)) return `${attr}="${up}${p.slice(1)}${/\.(css|js)$/.test(p) ? `?v=${fingerprint(p)}` : rest}"`;
     if (staticRoutes.has(clean)) return `${attr}="${up}${clean === '/' ? '' : clean.slice(1) + '/'}${rest}"`;
     // Anything else (login, account, admin, …) lives on the Node backend.
     return `${attr}="${backendUrl ? backendUrl + url : up}"`;
