@@ -32,12 +32,13 @@
   function friendly(err) {
     var m = (err && err.message) || 'Something went wrong. Please try again.';
     if (/invalid login credentials/i.test(m)) return 'Email or password is incorrect.';
-    if (/email not confirmed/i.test(m)) return 'Please confirm your email first: open the link we sent you, then log in.';
+    if (/email not confirmed/i.test(m)) return 'Your account is created but not yet active. Please try logging in again in a minute, or contact us on WhatsApp.';
     if (/already registered|already been registered/i.test(m)) return 'An account with this email already exists. Log in instead, or reset your password.';
     if (/rate limit|too many/i.test(m)) return 'Too many attempts. Please wait a few minutes and try again.';
     if (/failed to fetch|network/i.test(m)) return 'No connection to the server. Check your internet and try again.';
     return m;
   }
+  function validPhone(v) { return /^(\+?91[\s-]?|0)?[6-9]\d{9}$/.test(String(v).replace(/[\s-]/g, '')); }
   function cell(tr, text) { var td = document.createElement('td'); td.textContent = text == null ? '' : text; tr.appendChild(td); return td; }
   function statusCell(tr, s) {
     var td = cell(tr, ''); var span = document.createElement('span');
@@ -80,8 +81,10 @@
   // ---------- Sign up ----------
   var signup = $('[data-auth="signup"]');
   if (signup) signup.addEventListener('submit', function (e) {
-    e.preventDefault(); busy(signup, true); say(signup, '');
+    e.preventDefault(); say(signup, '');
     var f = signup.elements;
+    if (!validPhone(f.phone.value)) return say(signup, 'Enter a valid 10-digit Indian mobile number.', 'error');
+    busy(signup, true);
     sb.auth.signUp({
       email: f.email.value.trim(), password: f.password.value,
       options: { data: { name: f.name.value.trim(), phone: f.phone.value.trim() }, emailRedirectTo: page('account') },
@@ -91,8 +94,11 @@
       if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) {
         throw new Error('already registered');
       }
-      signup.reset();
-      say(signup, 'Account created. We have sent a confirmation link to your email: open it to finish, then log in. (Check spam too.)', 'success');
+      // No email verification: log the new account straight in.
+      return sb.auth.signInWithPassword({ email: f.email.value.trim(), password: f.password.value }).then(function (x) {
+        if (x.error) throw x.error;
+        location.href = page('account');
+      });
     }).catch(function (err) { say(signup, friendly(err), 'error'); }).then(function () { busy(signup, false); });
   });
 
@@ -181,7 +187,9 @@
   if (account) {
     $('[data-logout]', account).addEventListener('click', function () { sb.auth.signOut().then(function () { location.href = home; }); });
     $('[data-profile]', account).addEventListener('submit', function (e) {
-      e.preventDefault(); var f = e.target; busy(f, true);
+      e.preventDefault(); var f = e.target;
+      if (!validPhone(f.elements.phone.value)) return say(account, 'Enter a valid 10-digit Indian mobile number.', 'error');
+      busy(f, true);
       sb.auth.getUser().then(function (r) {
         return sb.from('profiles').update({ name: f.elements.name.value.trim(), phone: f.elements.phone.value.trim() }).eq('id', r.data.user.id);
       }).then(function (r) {

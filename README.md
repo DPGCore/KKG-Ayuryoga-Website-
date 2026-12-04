@@ -37,7 +37,7 @@ all pages, services with fees, books, the dinacharya clock. Bookings, book order
   as well as sent on WhatsApp. Setup, once:
   1. Create a free project at supabase.com (region Mumbai). In **SQL Editor** run `supabase/setup.sql`.
   2. **Authentication → URL Configuration**: Site URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/`,
-     and add the redirect URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/**`.
+     and add the redirect URL `https://dpgcore.github.io/KKG-Ayuryoga-Website-/**`. Under Sign In / Providers → Email, switch off "Confirm email" (no email verification; new accounts log in straight away).
   3. Put the project URL and the publishable key (Project Settings → API Keys) in `static.config.json` as
      `supabaseUrl` and `supabaseKey`. Both are public browser values; the SQL's row-level security protects the data.
   4. After the doctor signs up, run `update public.profiles set is_admin = true where email = 'hitenanup@gmail.com';`

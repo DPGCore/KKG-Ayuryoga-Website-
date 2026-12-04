@@ -71,3 +71,15 @@ grant update (status) on public.requests to authenticated;
 
 -- Make the doctor an admin (after she has signed up on the site):
 -- update public.profiles set is_admin = true where email = 'hitenanup@gmail.com';
+
+-- No email verification: new accounts are active straight away.
+-- (Also switch off Authentication → Sign In / Providers → Email → "Confirm email" in the dashboard.)
+create or replace function public.auto_confirm_email() returns trigger
+language plpgsql security definer set search_path = '' as $$
+begin
+  new.email_confirmed_at := coalesce(new.email_confirmed_at, now());
+  return new;
+end $$;
+drop trigger if exists on_auth_user_autoconfirm on auth.users;
+create trigger on_auth_user_autoconfirm before insert on auth.users
+  for each row execute function public.auto_confirm_email();
