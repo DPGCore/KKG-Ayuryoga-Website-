@@ -368,18 +368,6 @@ p { margin: 0 0 1em; }
 .portrait figcaption strong { color: var(--leaf); font-family: var(--display); font-weight: 400; font-size: 1.15rem; }
 .portrait-sm figcaption { display: none; }
 
-/* WhatsApp */
-.wa-btn {
-  position: fixed; right: 1.1rem; bottom: 1.1rem; z-index: 30;
-  display: inline-flex; align-items: center; gap: .5rem;
-  background: #1f7a4d; color: #fff; text-decoration: none; font-weight: 500;
-  padding: .7rem 1.05rem .7rem .8rem; border-radius: 999px;
-  box-shadow: 0 6px 18px rgba(24, 34, 28, .25);
-}
-.wa-btn:hover { background: #17663f; color: #fff; }
-.wa-btn svg { width: 24px; height: 24px; }
-@media (max-width: 520px) { .wa-btn span { display: none; } .wa-btn { padding: .8rem; } }
-@media print { .wa-btn { display: none; } }
 
 [hidden] { display: none !important; }
 .tabs { display: flex; gap: .25rem; margin: 0 0 1rem; border-bottom: 1px solid var(--sage-2); }

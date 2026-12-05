@@ -42,8 +42,8 @@
   <div class="side-card maint">
     <h2>Under maintenance</h2>
     <p>E-book sales are paused while we update the store. This book can't be bought right now.</p>
-    <p>Want it when it's back? Message us and we'll tell you first.</p>
-    <a class="btn btn-block btn-ghost" href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>?text=<%= encodeURIComponent(`Namaste, please tell me when the e-book "${book.title}" is available.`) %>" target="_blank" rel="noopener">Notify me on WhatsApp</a>
+    <p>Want it when it's back? Contact us and we'll tell you first.</p>
+    <a class="btn btn-block btn-ghost" href="/contact">Contact us</a>
   </div>
   <% } else if (locals.staticSite) { %>
   <%- include('../partials/static-order', { kind: 'book', item: book, price: book.price_paise }) %>
