@@ -909,3 +909,15 @@ p { margin: 0 0 1em; }
   .lg-grid { grid-template-columns: 1fr; }
   .lg-main { order: -1; }
 }
+
+/* ---------- Book covers: one shape everywhere ---------- */
+/* Cover photos carry width/height attributes; without height:auto the attribute
+   wins over aspect-ratio and photo covers come out taller than plain ones. */
+.ab-shelf img, .bk-fan img, .bk-cover img, .book-cover-img img { height: auto; aspect-ratio: 2 / 3; object-fit: cover; object-position: 50% 50%; background: var(--sage-3); }
+.book-cover-img img { height: 100%; }
+.ab-plain { box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; box-shadow: inset 7px 0 0 rgba(0,0,0,.18), 5px 6px 0 var(--sage-3); overflow-wrap: anywhere; }
+.ab-plain::after { content: 'Dr. Anup Lata'; font-family: var(--body); font-size: .8rem; color: var(--turmeric-soft); border-top: 2px solid var(--turmeric); padding-top: .5rem; }
+.bk-cover .ab-plain { display: flex; box-shadow: inset 7px 0 0 rgba(0,0,0,.18), 6px 8px 0 var(--sage-3); }
+@media (max-width: 600px) { .bk-cover .ab-plain { padding: .6rem .55rem .6rem .8rem; font-size: .88rem; } .bk-cover .ab-plain::after { font-size: .68rem; padding-top: .35rem; } }
+.bk-cover { align-self: start; }
+@media (max-width: 480px) { .ab-plain { padding: .75rem; font-size: .95rem; } }
