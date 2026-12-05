@@ -155,8 +155,9 @@ const books = [
     description: 'A collection of morning bhajans (prabhati) in Hindi, written and compiled by Dr. Anup Lata. Devotional songs for the start of the day, such as “Jeevan mein sachcha dharm”, “Bhagwan teri sharan” and “Uth jaag musafir”. 96 pages. Published by Randhir Prakashan, Haridwar.',
     buyUrl: 'https://www.flipkart.com/bhajan-prabhati-om-morning-sangrah-hindi-book/p/itmd15881ad0a2ed' },
   { slug: 'recognising-ultimate-truth', subject: 'Spirituality', title: 'Recognising Ultimate Truth',
-    publisher: 'Kindle Edition', format: 'kindle', formatLabel: 'Kindle eBook', store: 'Amazon',
-    description: 'A book by Dr. Anup Lata, available as a Kindle eBook on Amazon. Read it on the free Kindle app on your phone, tablet or computer, or on a Kindle device.',
+    publisher: 'Kindle Edition', language: 'English', format: 'kindle', formatLabel: 'Kindle eBook', store: 'Amazon',
+    cover: '/img/books/recognising-ultimate-truth.jpg',
+    description: 'Recognising Self, Ultimate Truth (Solution to Every Problem): a book on spirituality and self-knowledge by Dr. Anup Lata, Ayurvedacharya and M.Sc. Yoga. Available as a Kindle eBook on Amazon. Read it on the free Kindle app on your phone, tablet or computer, or on a Kindle device.',
     buyUrl: 'https://www.amazon.in/RECOGNISING-ULTIMATE-TRUTH-SOLUTION-PROBLEM-ebook/dp/B0B86H1GM2' },
 ];
 
