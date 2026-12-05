@@ -1,6 +1,6 @@
 <figure class="portrait<%= locals.small ? ' portrait-sm' : '' %>">
   <% if (photo) { %>
-    <img src="/img/dr-anup-lata.jpg" alt="<%= profile.name %>" width="480" height="600" loading="lazy">
+    <img src="/img/dr-anup-lata.jpg" alt="<%= profile.name %>" width="480" height="600" loading="lazy" decoding="async">
   <% } else { %>
     <div class="monogram" aria-hidden="true"><span>AL</span></div>
   <% } %>

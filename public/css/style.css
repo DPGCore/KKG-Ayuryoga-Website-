@@ -360,7 +360,7 @@ p { margin: 0 0 1em; }
 .split-3 { grid-template-columns: 220px 1.3fr 1fr; align-items: start; }
 @media (max-width: 960px) { .split-3 { grid-template-columns: 1fr; } .split-3 .portrait { max-width: 220px; } }
 .portrait { margin: 0 0 1.4rem; }
-.portrait img, .portrait .monogram { display: block; width: 100%; aspect-ratio: 4 / 5; object-fit: cover; border-radius: 120px 120px var(--r-md) var(--r-md); }
+.portrait img, .portrait .monogram { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; border-radius: 120px 120px var(--r-md) var(--r-md); }
 .monogram { background: var(--leaf); display: grid !important; place-items: center; position: relative; overflow: hidden; }
 .monogram::before { content: ''; position: absolute; width: 70%; aspect-ratio: 1; border-radius: 50%; border: 2px solid var(--turmeric); opacity: .55; }
 .monogram span { font-family: var(--display); font-size: 3.4rem; color: var(--turmeric-soft); letter-spacing: .04em; position: relative; }
