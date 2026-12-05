@@ -921,3 +921,14 @@ p { margin: 0 0 1em; }
 @media (max-width: 600px) { .bk-cover .ab-plain { padding: .6rem .55rem .6rem .8rem; font-size: .88rem; } .bk-cover .ab-plain::after { font-size: .68rem; padding-top: .35rem; } }
 .bk-cover { align-self: start; }
 @media (max-width: 480px) { .ab-plain { padding: .75rem; font-size: .95rem; } }
+
+/* ---------- Sign up ---------- */
+.phone-wrap { display: flex; align-items: stretch; }
+.phone-cc { display: flex; align-items: center; padding: 0 .8rem; background: var(--sage); border: 1px solid var(--sage-3); border-right: 0; border-radius: var(--r-sm) 0 0 var(--r-sm); color: var(--muted); font-weight: 500; }
+.form .phone-wrap input:not([type=radio]):not([type=checkbox]) { border-radius: 0 var(--r-sm) var(--r-sm) 0; min-width: 0; flex: 1; }
+.lg-submit { margin-top: 1.3rem; }
+.lg-terms { margin: .8rem 0 0; font-size: .88rem; color: var(--muted); text-align: center; }
+.lg-why { margin: 0 0 .3rem; }
+.lg-why strong { color: var(--white); font-weight: 500; }
+.lg-side-foot p:last-child { margin-bottom: 0; }
+.lg-side-foot a { color: var(--turmeric-soft); }

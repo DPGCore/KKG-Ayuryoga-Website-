@@ -182,11 +182,12 @@
     var nextPage = new URLSearchParams(location.search).get('next');
     var nextNotes = { account: 'Log in to see your bookings and details.', admin: 'Log in with an owner account to open the admin page.', 'verify-phone': 'Log in to verify your mobile number.' };
     if (nextNotes[nextPage]) $('[data-next-note]').textContent = nextNotes[nextPage];
-    sb.auth.getSession().then(function (r) {
-      var ses = r.data.session; if (!ses) return;
-      $('[data-already-email]').textContent = ses.user.email; $('[data-already]').hidden = false;
-    });
   }
+  // Log in and Sign up pages: say so if this visitor is already logged in.
+  if ($('[data-already]')) sb.auth.getSession().then(function (r) {
+    var ses = r.data.session; if (!ses) return;
+    $('[data-already-email]').textContent = ses.user.email; $('[data-already]').hidden = false;
+  });
   if (login) login.addEventListener('submit', function (e) {
     e.preventDefault(); busy(login, true); say(login, '');
     sb.auth.signInWithPassword({ email: login.elements.email.value.trim(), password: login.elements.password.value })

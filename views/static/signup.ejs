@@ -1,19 +1,47 @@
 <%- include('../partials/top') %>
-<section class="wrap auth">
+<section class="lg">
+  <div class="wrap"><div class="lg-grid">
+  <div class="lg-side">
+    <h2>Why create an account?</h2>
+    <ul class="lg-points">
+      <li><strong>Your sessions in one place.</strong> Every booking you send is saved with its date, time and fee.</li>
+      <li><strong>Your next session at a glance.</strong> See what is coming up and message Dr. Anup Lata about it in one tap.</li>
+      <li><strong>Free and quick.</strong> It takes under a minute. No payment details are asked for.</li>
+    </ul>
+    <div class="lg-side-foot">
+      <p class="lg-why"><strong>Why we ask for these details</strong></p>
+      <p>Your mobile number is used only for WhatsApp messages about your sessions. Your email is for logging in and resetting your password. We do not sell them or share them for marketing. Read the <a href="/privacy">privacy policy</a>.</p>
+    </div>
+  </div>
+  <div class="lg-main">
+  <p class="notice notice-info" data-already hidden>You are already logged in as <strong data-already-email></strong>. <a href="/account">Go to my account</a></p>
   <h1>Create your account</h1>
-  <p class="muted">Keep track of your bookings and book orders in one place.</p>
+  <p class="lg-sub">Fill in four details and you are ready to book.</p>
   <form class="form card-form" data-auth="signup">
     <p class="notice" role="status" data-msg hidden></p>
     <label for="name">Full name</label>
     <input id="name" name="name" autocomplete="name" maxlength="100" required autofocus>
-    <label for="phone">Mobile number</label>
-    <input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="98765 43210" required>
+    <label for="phone">Mobile number <span class="optional">(for WhatsApp)</span></label>
+    <div class="phone-wrap">
+      <span class="phone-cc" aria-hidden="true">+91</span>
+      <input id="phone" name="phone" type="tel" autocomplete="tel-national" inputmode="numeric" placeholder="98765 43210" required aria-describedby="phone-hint">
+    </div>
+    <p class="hint" id="phone-hint">10-digit Indian mobile number.</p>
     <label for="email">Email</label>
     <input id="email" name="email" type="email" autocomplete="email" required>
     <label for="password">Password <span class="optional">(at least 8 characters)</span></label>
-    <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-    <button class="btn btn-block" type="submit">Create account</button>
+    <div class="pass-wrap">
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+      <button class="pass-show" type="button" data-show-pass aria-controls="password" aria-pressed="false">Show</button>
+    </div>
+    <button class="btn btn-block lg-submit" type="submit">Create account</button>
+    <p class="lg-terms">By creating an account you agree to the <a href="/terms">terms</a> and <a href="/privacy">privacy policy</a>.</p>
   </form>
-  <p class="auth-alt">Already have an account? <a href="/login">Log in</a></p>
+  <div class="lg-new">
+    <p>Already have an account?</p>
+    <a class="btn btn-ghost btn-block" href="/login">Log in</a>
+  </div>
+  </div>
+  </div></div>
 </section>
 <%- include('../partials/bottom') %>
