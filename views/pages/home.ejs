@@ -52,7 +52,7 @@
       <li><strong>Choose a service</strong><span>Pick a consultation, class or dinacharya plan. The fee is shown upfront.</span></li>
       <li><strong>Send your request</strong><span>Choose a date and time, and the request opens in WhatsApp ready to send.</span></li>
       <li><strong>Get confirmation</strong><span>We confirm your slot on WhatsApp and share UPI payment details.</span></li>
-      <li><strong>Meet Dr. Anup Lata</strong><span>Online: by WhatsApp chat or voice call for Ayurveda consultations, by video call for everything else.</span></li>
+      <li><strong>Meet Dr. Anup Lata</strong><span>Online: by WhatsApp messages for Ayurveda consultations, by video call for everything else.</span></li>
       <% } else { %>
       <li><strong>Choose a service</strong><span>Pick a consultation, class or dinacharya plan and see the fee upfront.</span></li>
       <li><strong>Pick a date and time</strong><span>Only free slots can be chosen. All sessions are online.</span></li>
@@ -107,10 +107,10 @@
 <section class="cta-band">
   <div class="wrap cta-inner">
     <h2>Not sure which service fits?</h2>
-    <p>Call or write with your concern and we will suggest where to start.</p>
+    <p>Send a message with your concern and we will suggest where to start.</p>
     <div class="actions">
-      <a class="btn btn-light" href="tel:<%= profile.phone.replace(/\s/g, '') %>">Call <%= profile.phone %></a>
-      <a class="btn btn-outline-light" href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">Message on WhatsApp</a>
+      <a class="btn btn-light" href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">Message on WhatsApp</a>
+      <a class="btn btn-outline-light" href="/contact">Other ways to reach us</a>
     </div>
   </div>
 </section>

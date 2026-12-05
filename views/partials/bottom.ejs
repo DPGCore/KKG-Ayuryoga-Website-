@@ -8,7 +8,7 @@
     </div>
     <div>
       <p class="footer-head">Reach us</p>
-      <p><a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a><br>
+      <p><a href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">Message on WhatsApp</a><br>
          <a href="mailto:<%= profile.email %>"><%= profile.email %></a></p>
     </div>
     <div>

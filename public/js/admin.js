@@ -148,11 +148,10 @@
             u.email ? h('p', { class: 'ad-email' }, [h('a', { href: 'mailto:' + u.email, text: u.email })]) : null,
           ]),
         ])]),
-        h('td', { 'data-label': 'Mobile' }, [phone ? h('a', { class: 'ad-phone', href: 'tel:+91' + digits10(phone), text: A.pretty(phone) }) : h('span', { class: 'muted', text: 'Not given' })]),
+        h('td', { 'data-label': 'Mobile' }, [phone ? h('span', { class: 'ad-phone', text: A.pretty(phone) }) : h('span', { class: 'muted', text: 'Not given' })]),
         h('td', { 'data-label': 'Joined' }, u.created_at ? [h('p', { class: 'ad-date', text: fmtDate(u.created_at) }), h('p', { class: 'ad-ago', text: ago(u.created_at) })] : []),
         h('td', { class: 'ad-actions' }, [
           phone ? h('a', { class: 'icon-btn icon-wa', href: waLink(phone, 'Namaste ' + first(u.name) + ', '), target: '_blank', rel: 'noopener', 'aria-label': 'WhatsApp ' + (u.name || u.email), title: 'WhatsApp' }, [waIcon()]) : null,
-          phone ? h('a', { class: 'icon-btn', href: 'tel:+91' + digits10(phone), 'aria-label': 'Call ' + (u.name || u.email), title: 'Call' }, [phoneIcon()]) : null,
           u.email ? h('a', { class: 'icon-btn', href: 'mailto:' + u.email, 'aria-label': 'Email ' + (u.name || u.email), title: 'Email' }, [mailIcon()]) : null,
           deleteBtn(u),
         ]),
@@ -186,7 +185,6 @@
     s.appendChild(p); return s;
   }
   function waIcon() { return svg('M12 2.2A9.7 9.7 0 0 0 3.7 16.9L2.3 21.8l5-1.3A9.7 9.7 0 1 0 12 2.2zm0 17.7a8 8 0 0 1-4.1-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8 8 0 1 1 12 19.9zm4.4-6c-.2-.1-1.4-.7-1.7-.8-.2-.1-.4-.1-.5.1l-.8 1c-.1.2-.3.2-.5.1a6.6 6.6 0 0 1-3.3-2.9c-.2-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.5-.4h-.5a.9.9 0 0 0-.6.3 2.7 2.7 0 0 0-.8 2c0 1.2.9 2.3 1 2.5.1.2 1.7 2.6 4.2 3.7 1.6.7 2.2.7 3 .6.5-.1 1.4-.6 1.6-1.2.2-.6.2-1.1.1-1.2l-.4-.3z'); }
-  function phoneIcon() { return svg('M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1A17 17 0 0 1 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.3.2 2.5.6 3.6.1.3 0 .7-.2 1l-2.3 2.2z'); }
   function trashIcon() { return svg('M9 3h6l1 1h4v2H4V4h4l1-1zM6 8h12l-1 12.1c-.1.5-.5.9-1 .9H8c-.5 0-.9-.4-1-.9L6 8zm4 2v8h1.6v-8H10zm2.4 0v8H14v-8h-1.6z'); }
   function mailIcon() { return svg('M3 5h18c.6 0 1 .4 1 1v12c0 .6-.4 1-1 1H3c-.6 0-1-.4-1-1V6c0-.6.4-1 1-1zm9 7.2L4 7.3V17h16V7.3l-8 4.9zM4.9 7l7.1 4.3L19.1 7H4.9z'); }
 

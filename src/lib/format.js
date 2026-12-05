@@ -22,7 +22,7 @@ const categoryLabels = {
 
 // One line under each category heading (home and services pages).
 const categoryIntros = {
-  consultation: 'One-to-one sessions for a health concern. Ayurveda consultations are held by WhatsApp chat or voice call.',
+  consultation: 'One-to-one sessions for a health concern. Ayurveda consultations are held by WhatsApp messages.',
   teaching: 'Monthly classes in Ayurveda and yoga, for adults, mothers-to-be, children and BAMS students.',
   dinacharya: 'A written daily routine built around your body type, work hours and the season.',
 };

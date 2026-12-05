@@ -1,6 +1,5 @@
 <%- include('../partials/top') %>
 <%
-  const tel = profile.phone.replace(/\s/g, '');
   const wa = profile.phone.replace(/\D/g, '');
   const waText = encodeURIComponent('Namaste Dr. Anup Lata, I have a question.');
 %>
@@ -12,13 +11,8 @@
     <ul class="ct-ways">
       <li>
         <h2>WhatsApp</h2>
-        <p>The quickest way to reach us, by chat or voice note.</p>
+        <p>The quickest way to reach us. Send a message and Dr. Anup Lata will reply.</p>
         <a class="btn btn-light" href="https://wa.me/<%= wa %>?text=<%= waText %>" target="_blank" rel="noopener">Chat on WhatsApp</a>
-      </li>
-      <li>
-        <h2>Phone</h2>
-        <p>Call during session hours, or leave a message.</p>
-        <a class="btn btn-outline-light" href="tel:<%= tel %>">Call <%= profile.phone %></a>
       </li>
       <li>
         <h2>Email</h2>
@@ -32,7 +26,7 @@
 <section class="wrap ct-body">
   <form class="form ct-form" method="post" action="/contact"<%- locals.staticSite ? ' data-wa-form data-wa-intro="Website enquiry"' : '' %>>
     <h2>Send a message</h2>
-    <p class="muted"><%= locals.staticSite ? 'Fill this in and it opens in WhatsApp, ready to send.' : 'We reply by email or phone.' %></p>
+    <p class="muted"><%= locals.staticSite ? 'Fill this in and it opens in WhatsApp, ready to send.' : 'We reply by email or WhatsApp.' %></p>
     <input type="hidden" name="_csrf" value="<%= csrf %>">
     <% if (locals.error) { %><p class="notice notice-error" role="alert"><%= error %></p><% } %>
     <div class="two">
@@ -61,9 +55,9 @@
     </div>
     <div class="ct-block">
       <h2>Online sessions</h2>
-      <p class="hint">All sessions are online, so you can join from anywhere. Ayurveda consultations are by WhatsApp chat or voice call; yoga, Reiki, classes and teaching are by video call. The link is shared on WhatsApp before your session.</p>
+      <p class="hint">All sessions are online, so you can join from anywhere. Ayurveda consultations are by WhatsApp messages; yoga, Reiki, classes and teaching are by video call. The link is shared on WhatsApp before your session.</p>
     </div>
-    <p class="ct-emergency"><strong>In a medical emergency</strong>, call 112 or go to the nearest hospital. This contact is not monitored around the clock.</p>
+    <p class="ct-emergency"><strong>In a medical emergency</strong>, call 112 or go to the nearest hospital. Messages here are not read around the clock.</p>
   </aside>
 </section>
 

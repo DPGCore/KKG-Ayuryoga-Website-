@@ -38,7 +38,7 @@
       <button class="btn btn-block btn-lg" type="submit">Complete test payment</button>
     </form>
   <% } else { %>
-    <p class="notice notice-error">Online payment is not available right now. Call <a href="tel:<%= profile.phone.replace(/\s/g, '') %>"><%= profile.phone %></a> to complete your booking.</p>
+    <p class="notice notice-error">Online payment is not available right now. Send a message on <a href="https://wa.me/<%= profile.phone.replace(/\D/g, '') %>" target="_blank" rel="noopener">WhatsApp</a> to complete your booking.</p>
   <% } %>
   <p class="hint">Your booking or order is held for 20 minutes while you pay. <a href="/refund-policy">Cancellation and refunds</a></p>
 </section>
