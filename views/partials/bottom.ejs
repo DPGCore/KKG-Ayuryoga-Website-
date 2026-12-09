@@ -12,11 +12,12 @@
     </div>
     <div>
       <p class="footer-head">Site</p>
-      <p><a href="/services">Services & fees</a><br><a href="/books">Books</a><br><a href="/terms">Terms</a><br><a href="/privacy">Privacy</a><br><a href="/refund-policy">Cancellation & refunds</a></p>
+      <p><a href="/services">Services & fees</a><br><a href="/books">Books</a><br><a href="/terms">Terms</a><br><a href="/privacy">Privacy</a><br><a href="/refund-policy">Cancellation & refunds</a><br><a href="/licence">Licence</a></p>
     </div>
   </div>
   <div class="wrap footer-note">
-    <p>Ayurvedic and yoga guidance complements, and does not replace, emergency or specialist medical care. © <%= new Date().getFullYear() %> <%= profile.brand %></p>
+    <p>Ayurvedic and yoga guidance complements, and does not replace, emergency or specialist medical care. </p>
+    <p class="footer-copy">© <%= new Date().getFullYear() %> DPGCore and <%= profile.name %> (<%= profile.brand %>). All rights reserved. <a href="/licence">Licence</a></p>
   </div>
 </footer>
 <% if (locals.staticSite && locals.supabase) { %>

@@ -56,6 +56,7 @@ for (const [route, view, title] of [
   ['/terms', 'terms', 'Terms & conditions'],
   ['/privacy', 'privacy', 'Privacy policy'],
   ['/refund-policy', 'refund', 'Cancellation & refund policy'],
+  ['/licence', 'licence', 'Licence & copyright'],
 ]) {
   router.get(route, (req, res) => res.render(`pages/${view}`, { title }));
 }

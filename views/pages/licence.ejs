@@ -1,0 +1,18 @@
+<%- include('../partials/top') %>
+<section class="page-head"><div class="wrap"><h1>Licence & copyright</h1></div></section>
+<section class="wrap prose narrow-prose">
+  <p>© <%= new Date().getFullYear() %> DPGCore and <%= profile.name %> (<%= profile.brand %>). All rights reserved.</p>
+  <h2>Who owns what</h2>
+  <ul>
+    <li><strong>Website code and design:</strong> owned by DPGCore. This includes the page layouts, styles, scripts and the visual design of this website.</li>
+    <li><strong>Content:</strong> owned by <%= profile.name %> (<%= profile.brand %>). This includes the written content, the service descriptions, the dinacharya schedules, her photograph, and the name and logo of <%= profile.brand %>.</li>
+    <li><strong>Book covers:</strong> belong to their publishers. They are shown only to identify <%= profile.name %>'s books.</li>
+  </ul>
+  <h2>What you may do</h2>
+  <p>You may view this website for your own personal use, contact <%= profile.name %> and book her services.</p>
+  <h2>What you may not do</h2>
+  <p>You may not copy, reproduce, change, publish, share, sell or reuse any part of this website, its code or its content, in whole or in part, without written permission from its owner.</p>
+  <h2>Asking for permission</h2>
+  <p>To ask to use any part of this website, <a href="/contact">contact us</a>.</p>
+</section>
+<%- include('../partials/bottom') %>

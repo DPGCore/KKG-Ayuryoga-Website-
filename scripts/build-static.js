@@ -36,6 +36,7 @@ const pages = [
   ['/terms', 'terms', 'Terms & conditions', {}],
   ['/privacy', 'privacy', 'Privacy policy', {}],
   ['/refund-policy', 'refund', 'Cancellation & refund policy', {}],
+  ['/licence', 'licence', 'Licence & copyright', {}],
   ...(supabase ? [
     ['/login', '../static/login', 'Log in', {}],
     ['/signup', '../static/signup', 'Create your account', {}],

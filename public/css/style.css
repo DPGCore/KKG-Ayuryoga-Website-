@@ -337,6 +337,8 @@ p { margin: 0 0 1em; }
 .footer-name { font-family: var(--display); font-size: 1.4rem; color: var(--white); margin-bottom: .4rem; }
 .footer-head { color: var(--turmeric); font-weight: 700; margin-bottom: .4rem; }
 .footer-note { border-top: 1px solid #2f3b33; margin-top: 2rem; padding-top: 1.2rem; font-size: .88rem; color: #98a397; }
+.footer-note p { margin: 0 0 .4rem; }
+.footer-copy a { color: inherit; }
 
 .setup-steps { padding-left: 1.3rem; }
 .setup-steps li { margin-bottom: .6rem; }

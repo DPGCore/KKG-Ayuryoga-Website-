@@ -71,3 +71,8 @@ The site also runs on any Node.js host: set `DATABASE_URL` to a Postgres databas
 - Fees, service text, books, stock: admin panel at `/admin` (stored in the database)
 - E-books: commit the PDF to `storage/books/` (keep the repo private) and enter its file name in the book's admin form
 - Colours and fonts: `public/css/style.css`
+
+## Licence
+
+Copyright (c) 2026 DPGCore and Dr. Anup Lata (KKG AyurYoga). All rights reserved.
+The website code and design are owned by DPGCore; the content (text, photo, name and logo) is owned by Dr. Anup Lata. This is not open-source software: see [LICENSE](LICENSE).
