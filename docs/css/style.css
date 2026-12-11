@@ -568,7 +568,7 @@ p { margin: 0 0 1em; }
 .ab-writing .ab-list li { border-color: var(--sage-2); }
 
 .ab-books { padding: clamp(2.5rem, 6vw, 4rem) 0; }
-.ab-shelf { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.4rem; }
+.ab-shelf { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1.2rem; }
 .ab-shelf a { display: block; text-decoration: none; color: var(--leaf); }
 .ab-shelf img, .ab-plain { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 3px 8px 8px 3px; box-shadow: 5px 6px 0 var(--sage-3); }
 .ab-plain { background: var(--leaf-2); color: var(--sage); font-family: var(--display); padding: 1rem; font-size: 1.05rem; line-height: 1.25; }

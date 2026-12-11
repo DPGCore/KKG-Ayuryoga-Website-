@@ -159,6 +159,11 @@ const books = [
     cover: '/img/books/recognising-ultimate-truth.jpg',
     description: 'Recognising Self, Ultimate Truth (Solution to Every Problem): a book on spirituality and self-knowledge by Dr. Anup Lata, Ayurvedacharya and M.Sc. Yoga. Available as a Kindle eBook on Amazon. Read it on the free Kindle app on your phone, tablet or computer, or on a Kindle device.',
     buyUrl: 'https://www.amazon.in/RECOGNISING-ULTIMATE-TRUTH-SOLUTION-PROBLEM-ebook/dp/B0B86H1GM2' },
+  { slug: 'rules-for-healthy-living', subject: 'Dinacharya, Ayurveda', title: 'Rules for Healthy Living',
+    publisher: 'Kindle Edition', language: 'English and Hindi', format: 'kindle', formatLabel: 'Kindle eBook', store: 'Amazon',
+    cover: '/img/books/rules-for-healthy-living.jpg',
+    description: 'Rules for Healthy Living: Dinacharya according to Acharya Vagbhata. An illustrated, bilingual (English and Hindi) study guide to Dinacharya, the Ayurvedic daily routine taught by Acharya Vagbhata in the Ashtanga Hridayam (Sutrasthana, Chapter 2). It goes through the routine in 10 steps, from rising in Brahma Muhurta to diet and good conduct (Sadvritta). Each step has the original Sanskrit shloka with its verse reference, its meaning in English and Hindi, and a comparison of what Vagbhata, Charaka and Sushruta teach. By Dr. Anup Lata with Hiten Singla. 29 pages. Available as a Kindle eBook on Amazon, and free to read with Kindle Unlimited.',
+    buyUrl: 'https://www.amazon.in/dp/B0HTKKN4YX' },
 ];
 
 module.exports = { profile, services, books };

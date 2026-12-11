@@ -7,7 +7,7 @@
     ...profile.education.map((e) => ({ kind: 'study', when: e.year, title: e.title, org: e.org, y: startYear(e.year) })),
   ].sort((a, b) => b.y - a.y || (a.kind === 'work' ? -1 : 1));
   const firstYear = Math.min(...career.map((c) => c.y));
-  const aboutBooks = (locals.books || []).slice(0, 5);
+  const aboutBooks = (locals.books || []).slice(0, 6);
 %>
 
 <section class="ab-hero">
