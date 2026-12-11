@@ -72,6 +72,15 @@ The site also runs on any Node.js host: set `DATABASE_URL` to a Postgres databas
 - E-books: commit the PDF to `storage/books/` (keep the repo private) and enter its file name in the book's admin form
 - Colours and fonts: `public/css/style.css`
 
+## Android app
+
+`android/` is a small Android app that opens the live website in its own window. WhatsApp, email and book store links open in the phone's own apps.
+
+GitHub builds it: the **Build Android app** workflow runs when `android/` changes on `main`, or from the Actions tab with **Run workflow**. Each run publishes the APK as a GitHub Release (`app-v1.0.<run number>`), so the latest app is always on the repository's **Releases** page.
+
+Signing: add these repository secrets (Settings → Secrets and variables → Actions) so every build is signed with the same key and installs as an update:
+`ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD`. Without them the APK is signed with a temporary debug key. Never commit the keystore.
+
 ## Licence
 
 Copyright (c) 2026 DPGCore and Dr. Anup Lata (KKG AyurYoga). All rights reserved.
