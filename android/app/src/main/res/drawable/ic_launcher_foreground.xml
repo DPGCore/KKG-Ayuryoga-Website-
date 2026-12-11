@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The KKG AyurYoga leaf, centred in the 108dp adaptive-icon canvas (inside the 66dp safe zone). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#D9A21B"
+        android:pathData="M54,27c11.6,13.5 11.6,40.5 0,54C42.4,67.5 42.4,40.5 54,27z" />
+</vector>
